@@ -48,8 +48,8 @@ jobs:
       - name: ビルド
         run: npm run build
         env:
-          # リポジトリの「Variables」か「Secrets」に登録する（どちらでもよい）。未登録でもビルドは通る
-          SITE_URL: ${{ vars.SITE_URL || secrets.SITE_URL }}
+          # リポジトリの「Variables」に登録する（docs の手順を参照）。未登録でもビルドは通る
+          SITE_URL: ${{ vars.SITE_URL }}
           PUBLIC_LIVE_URL: ${{ vars.PUBLIC_LIVE_URL }}
 
       - name: デプロイできるか確認
