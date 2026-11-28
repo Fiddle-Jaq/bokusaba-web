@@ -8,6 +8,9 @@ import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { parse as parseYaml } from "yaml";
 
+/** 管理画面で空欄にした任意の日時（"" や null）は「なし」として読む */
+const optionalDate = z.preprocess((v) => (v === "" ? null : v), z.coerce.date().nullish());
+
 const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "#RRGGBB の形で入力してください");
 
 const worlds = defineCollection({
@@ -18,7 +21,7 @@ const worlds = defineCollection({
       catch: z.string().optional(),
       startDate: z.coerce.date(),
       /** 空欄 = 無期限で公開 */
-      endDate: z.coerce.date().nullish(),
+      endDate: optionalDate,
       edition: z.enum(["java", "bedrock", "both"]),
       /** ワールドのロゴ。まだないとき（公開前など）は空欄で、「ロゴ準備中」の絵になる */
       logo: image().optional(),
@@ -40,7 +43,7 @@ const events = defineCollection({
       title: z.string(),
       world: reference("worlds").optional(),
       startAt: z.coerce.date(),
-      endAt: z.coerce.date().nullish(),
+      endAt: optionalDate,
       /** ゲーム内の場所 */
       place: z.string().optional(),
       cover: image().optional(),

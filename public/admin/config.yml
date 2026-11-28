@@ -1,14 +1,27 @@
 # Sveltia CMS の設定。src/content.config.ts のスキーマと同じ内容に保つこと。
-# 認証用 Worker（base_url）と index.html はフェーズ7で用意する。
+# ログインには認証用 Worker（sveltia-cms-auth）が必要。デプロイしたら base_url のコメントを外して URL を入れる。
 backend:
   name: github
-  repo: OWNER/bokusaba-web # TODO: フェーズ7で実際のリポジトリ名にする
+  repo: Fiddle-Jaq/bokusaba-web
   branch: main
-  # base_url: https://sveltia-cms-auth.<アカウント>.workers.dev # TODO: フェーズ7
+  # base_url: https://sveltia-cms-auth.<アカウント>.workers.dev
+  commit_messages:
+    create: "{{collection}}「{{slug}}」を追加"
+    update: "{{collection}}「{{slug}}」を更新"
+    delete: "{{collection}}「{{slug}}」を削除"
+    uploadMedia: "画像「{{path}}」を追加"
+    deleteMedia: "画像「{{path}}」を削除"
 
-locale: ja
+app_title: ぼくサバ 管理画面
+logo:
+  src: /favicon.png
+
+# 空欄の任意項目はファイルに書かない（空文字だと日付などの読み込みでビルドが止まるため）
+output:
+  omit_empty_optional_fields: true
+# 全体の画像フォルダ（予備）。画像を使うコレクションは、それぞれ自分のフォルダ（記事からの相対パス）を持つ
 media_folder: src/assets/uploads
-public_folder: ../../assets/uploads
+public_folder: /src/assets/uploads
 
 collections:
   - name: worlds
@@ -18,7 +31,7 @@ collections:
     create: true
     extension: md
     format: frontmatter
-    slug: "{{slug}}"
+    slug: "{{year}}-{{month}}-{{slug}}"
     media_folder: ../../assets/worlds
     public_folder: ../../assets/worlds
     fields:
@@ -27,11 +40,11 @@ collections:
       - name: startDate
         label: 公開開始日時（日本時間）
         widget: datetime
-        format: "YYYY-MM-DDTHH:mm:ss+09:00"
+        input_timezone: Asia/Tokyo
       - name: endDate
         label: 公開終了日時（空欄なら無期限）
         widget: datetime
-        format: "YYYY-MM-DDTHH:mm:ss+09:00"
+        input_timezone: Asia/Tokyo
         required: false
       - name: edition
         label: 対応エディション
@@ -79,7 +92,7 @@ collections:
     create: true
     extension: md
     format: frontmatter
-    slug: "{{slug}}"
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
     media_folder: ../../assets/events
     public_folder: ../../assets/events
     fields:
@@ -95,11 +108,11 @@ collections:
       - name: startAt
         label: 開始日時（日本時間）
         widget: datetime
-        format: "YYYY-MM-DDTHH:mm:ss+09:00"
+        input_timezone: Asia/Tokyo
       - name: endAt
         label: 終了日時（日本時間・任意）
         widget: datetime
-        format: "YYYY-MM-DDTHH:mm:ss+09:00"
+        input_timezone: Asia/Tokyo
         required: false
       - { name: place, label: ゲーム内の場所, widget: string, required: false }
       - { name: cover, label: カバー写真, widget: image, required: false }
@@ -120,7 +133,7 @@ collections:
       - name: date
         label: 日付（日本時間）
         widget: datetime
-        format: "YYYY-MM-DDTHH:mm:ss+09:00"
+        input_timezone: Asia/Tokyo
       - name: category
         label: カテゴリ
         widget: select
@@ -187,7 +200,7 @@ collections:
       - name: startAt
         label: 開始日時（日本時間）
         widget: datetime
-        format: "YYYY-MM-DDTHH:mm:ss+09:00"
+        input_timezone: Asia/Tokyo
       - {
           name: url,
           label: 配信ページのURL（任意。空ならメンバーのチャンネル）,
