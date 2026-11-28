@@ -1,0 +1,121 @@
+@import "tailwindcss";
+/* docs/design-system/tokens.css をそのまま複製したもの。値はこのファイルでは変えない */
+@import "./tokens.css";
+
+/*
+ * デザイントークンを Tailwind に同じ名前で登録する（docs/design-system/guides/5-implementation.md）。
+ * 既定のパレット・角丸・影・書体は消し、トークン以外の値がユーティリティで使えないようにする。
+ * 同名の自己参照（--radius-lg: var(--radius-lg) など）は @layer theme に出力され、
+ * レイヤー外の tokens.css が優先されるので、値はトークンのものになる。
+ */
+@theme inline {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --font-*: initial;
+  --breakpoint-*: initial;
+
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line-soft: var(--line-soft);
+  --color-brand-red: var(--brand-red);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-flame: var(--brand-flame);
+  --color-brand-gold: var(--brand-gold);
+  --color-brand-sky: var(--brand-sky);
+  --color-member-shoki: var(--member-shoki);
+  --color-member-tsuyooji: var(--member-tsuyooji);
+  --color-member-panssu: var(--member-panssu);
+  --color-discord: var(--discord);
+  --color-status-open: var(--status-open);
+  --color-status-open-tint: var(--status-open-tint);
+  --color-status-ended: var(--status-ended);
+  --color-on-dark: var(--on-dark);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --shadow-sticker-sm: var(--shadow-sticker-sm);
+  --shadow-sticker: var(--shadow-sticker);
+  --shadow-sticker-lg: var(--shadow-sticker-lg);
+  --shadow-pressed: var(--shadow-pressed);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-pill: var(--radius-pill);
+
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-pixel: var(--font-pixel);
+
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 1024px;
+  --breakpoint-lg: 1200px;
+}
+
+/*
+ * Astro Fonts API が読み込んだ書体（--font-dela / --font-zen / --font-dot）で、
+ * トークンの書体変数を置き換える。代替書体は astro.config.mjs の fallbacks に tokens.css と同じ順で書いてある。
+ * tokens.css 本体は書き換えない。
+ */
+:root {
+  --font-display: var(--font-dela);
+  --font-body: var(--font-zen);
+  --font-pixel: var(--font-dot), var(--font-zen), monospace;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.9;
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 4px;
+  }
+  .bs-on-dark :focus-visible {
+    outline-color: var(--focus-ring-on-dark);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    word-break: auto-phrase;
+    text-wrap: balance;
+  }
+}
+
+@utility bs-vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

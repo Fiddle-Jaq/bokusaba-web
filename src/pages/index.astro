@@ -1,0 +1,15 @@
+---
+import Button from "../components/Button.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="">
+  <main class="mx-auto flex min-h-[60vh] max-w-[1200px] flex-col justify-center px-4 py-16 sm:px-8">
+    <SectionHeading en="COMING SOON" ja="トップページは準備中" as="h1" />
+    <p class="mb-8 max-w-[32em] text-[18px] font-medium">
+      ぼくらのサバイバル生活の公式サイトをつくっているところです。部品の見本は下のボタンから見られます。
+    </p>
+    <div><Button href="/styleguide" variant="secondary">部品の見本を見る</Button></div>
+  </main>
+</BaseLayout>

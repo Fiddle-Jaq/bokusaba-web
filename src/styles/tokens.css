@@ -1,0 +1,74 @@
+/* ぼくらのサバイバル生活 デザインシステム — generated from tokens.json */
+:root, [data-theme="light"] {
+  --paper: #fff8ec;
+  --paper-deep: #fbebd0;
+  --card: #ffffff;
+  --ink: #2b1b10;
+  --ink-muted: #6b5340;
+  --line-soft: #e6d3b8;
+  --brand-red: #c8213a;
+  --brand-blue: #1f2bc2;
+  --brand-navy: #0e1f6e;
+  --brand-flame: #f15d2a;
+  --brand-gold: #f6b93b;
+  --brand-sky: #6ad8f2;
+  --member-shoki: #9a2c29;
+  --member-tsuyooji: #f2e62a;
+  --member-panssu: #5362f0;
+  --discord: #5865f2;
+  --status-open: #137a43;
+  --status-open-tint: #cfefd9;
+  --status-ended: #75685c;
+  --on-dark: #ffffff;
+  --focus-ring: #1f2bc2;
+  --focus-ring-on-dark: #f6b93b;
+  --shadow-sticker-sm: 3px 3px 0 #2B1B10;
+  --shadow-sticker: 5px 5px 0 #2B1B10;
+  --shadow-sticker-lg: 8px 8px 0 #2B1B10;
+  --shadow-pressed: 0 0 0 #2B1B10;
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --radius-xl: 40px;
+  --radius-pill: 999px;
+  --stroke-hair: 1.5px;
+  --stroke: 3px;
+  --stroke-bold: 4px;
+  --tilt-left: -2deg;
+  --tilt-right: 1.5deg;
+  --tilt-none: 0deg;
+  --bp-sm: 640px;
+  --bp-md: 1024px;
+  --bp-lg: 1200px;
+  --z-header: 50;
+  --z-bottom-cta: 60;
+  --z-menu: 100;
+  --font-display: "Dela Gothic One", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-body: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+  --font-pixel: "DotGothic16", "Zen Kaku Gothic New", monospace;
+}
+.display-xl { font-family: var(--font-display); font-size: 88px; line-height: 1.0; font-weight: 400; letter-spacing: 0.01em; }
+.display-lg { font-family: var(--font-display); font-size: 64px; line-height: 1.0; font-weight: 400; letter-spacing: 0.02em; }
+.heading-1 { font-family: var(--font-display); font-size: 40px; line-height: 1.25; font-weight: 400; }
+.heading-2 { font-family: var(--font-display); font-size: 28px; line-height: 1.35; font-weight: 400; }
+.heading-3 { font-family: var(--font-display); font-size: 20px; line-height: 1.45; font-weight: 400; }
+.countdown { font-family: var(--font-display); font-size: 56px; line-height: 1.0; font-weight: 400; }
+.lead { font-family: var(--font-body); font-size: 18px; line-height: 1.9; font-weight: 500; }
+.body { font-family: var(--font-body); font-size: 16px; line-height: 1.9; font-weight: 400; }
+.body-bold { font-family: var(--font-body); font-size: 16px; line-height: 1.9; font-weight: 700; }
+.small { font-family: var(--font-body); font-size: 14px; line-height: 1.7; font-weight: 500; }
+.caption { font-family: var(--font-body); font-size: 12px; line-height: 1.6; font-weight: 500; }
+.label { font-family: var(--font-pixel); font-size: 14px; line-height: 1.0; font-weight: 400; letter-spacing: 0.08em; }
+.label-sm { font-family: var(--font-pixel); font-size: 12px; line-height: 1.0; font-weight: 400; letter-spacing: 0.08em; }

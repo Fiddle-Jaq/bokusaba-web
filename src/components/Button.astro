@@ -1,0 +1,147 @@
+---
+/**
+ * 次の行動をしてもらうボタン。押すと影の分だけ沈む。
+ * docs/design-system/components/Button と同じ props（onClick は Astro では使えないので無し）。
+ * Discord への参加は必ず DiscordButton を使うこと。
+ */
+interface Props {
+  disabled?: boolean;
+  variant?: "discord" | "primary" | "flame" | "secondary";
+  size?: "md" | "lg";
+  block?: boolean;
+  href?: string;
+  external?: boolean;
+  arrow?: boolean;
+  type?: "button" | "submit";
+  className?: string;
+  class?: string;
+}
+
+const {
+  disabled = false,
+  variant = "secondary",
+  size = "md",
+  block = false,
+  href,
+  external = false,
+  arrow = true,
+  type = "button",
+  className,
+  class: klass,
+} = Astro.props;
+
+const base = ["bs-btn", size === "lg" && "bs-btn--lg", block && "bs-btn--block", className, klass];
+const cls = disabled ? [...base, "bs-btn--disabled"] : [...base, `bs-btn--${variant}`];
+---
+
+{
+  disabled ? (
+    <span class:list={cls} aria-disabled="true">
+      <slot />
+    </span>
+  ) : href ? (
+    <a
+      class:list={cls}
+      href={href}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener" : undefined}
+    >
+      <span><slot /></span>
+      {arrow && <span class="bs-btn__arrow" aria-hidden="true">→</span>}
+    </a>
+  ) : (
+    <button class:list={cls} type={type}>
+      <span><slot /></span>
+      {arrow && <span class="bs-btn__arrow" aria-hidden="true">→</span>}
+    </button>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .bs-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: 48px;
+      padding: var(--space-3) var(--space-6);
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--card);
+      border: var(--stroke) solid var(--ink);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sticker);
+      cursor: pointer;
+      transition:
+        transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bs-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0 var(--ink);
+    }
+    .bs-btn:active {
+      transform: translate(5px, 5px);
+      box-shadow: var(--shadow-pressed);
+    }
+    .bs-btn:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 4px;
+    }
+    .bs-on-dark .bs-btn:focus-visible {
+      outline-color: var(--focus-ring-on-dark);
+    }
+    .bs-btn--discord {
+      background: var(--discord);
+      color: var(--on-dark);
+    }
+    .bs-btn--primary {
+      background: var(--brand-red);
+      color: var(--on-dark);
+    }
+    /* brand-flame の上は白文字にしない（3.3:1 で読みにくい） */
+    .bs-btn--flame {
+      background: var(--brand-flame);
+      color: var(--ink);
+    }
+    .bs-btn--secondary {
+      background: var(--card);
+      color: var(--ink);
+    }
+    .bs-btn--disabled,
+    .bs-btn--disabled:hover,
+    .bs-btn--disabled:active {
+      background: var(--paper-deep);
+      color: var(--ink-muted);
+      border-style: dashed;
+      box-shadow: none;
+      transform: none;
+      cursor: not-allowed;
+    }
+    .bs-btn--lg {
+      min-height: 60px;
+      padding: var(--space-4) var(--space-8);
+      font-size: 18px;
+      border-radius: var(--radius-lg);
+    }
+    .bs-btn--block {
+      display: flex;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .bs-btn__arrow {
+      font-family: var(--font-display);
+      font-size: 0.9em;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .bs-btn:hover .bs-btn__arrow {
+      transform: translateX(3px);
+    }
+  }
+</style>

@@ -1,0 +1,200 @@
+# Sveltia CMS の設定。src/content.config.ts のスキーマと同じ内容に保つこと。
+# 認証用 Worker（base_url）と index.html はフェーズ7で用意する。
+backend:
+  name: github
+  repo: OWNER/bokusaba-web # TODO: フェーズ7で実際のリポジトリ名にする
+  branch: main
+  # base_url: https://sveltia-cms-auth.<アカウント>.workers.dev # TODO: フェーズ7
+
+locale: ja
+media_folder: src/assets/uploads
+public_folder: ../../assets/uploads
+
+collections:
+  - name: worlds
+    label: ワールド
+    label_singular: ワールド
+    folder: src/content/worlds
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    media_folder: ../../assets/worlds
+    public_folder: ../../assets/worlds
+    fields:
+      - { name: title, label: ワールド名, widget: string }
+      - { name: catch, label: ひとこと紹介, widget: string, required: false }
+      - name: startDate
+        label: 公開開始日時（日本時間）
+        widget: datetime
+        format: "YYYY-MM-DDTHH:mm:ss+09:00"
+      - name: endDate
+        label: 公開終了日時（空欄なら無期限）
+        widget: datetime
+        format: "YYYY-MM-DDTHH:mm:ss+09:00"
+        required: false
+      - name: edition
+        label: 対応エディション
+        widget: select
+        options:
+          - { label: Java版, value: java }
+          - { label: 統合版, value: bedrock }
+          - { label: Java版・統合版の両方, value: both }
+        default: both
+      - name: logo
+        label: ワールドのロゴ
+        widget: image
+        hint: 透過PNGかWebP、長辺1200px程度
+      - name: accent
+        label: ロゴの背景色
+        widget: color
+        hint: ロゴの線がこげ茶ならロゴの中の明るい色、白く光る線なら夜空のような濃い色（例 #22103A）
+      - { name: label, label: ロゴの番号（例 No.9）, widget: string, required: false }
+      - { name: version, label: 対応バージョン（例 1.21）, widget: string, required: false }
+      - {
+          name: cover,
+          label: カバー写真,
+          widget: image,
+          required: false,
+          hint: 長辺2000px程度に縮小してからアップロード,
+        }
+      - name: gallery
+        label: 写真ギャラリー
+        widget: list
+        required: false
+        field: { name: image, label: 写真, widget: image }
+        hint: ゲーム内のスクリーンショット。1枚2MBまで
+      - name: youtube
+        label: 関連動画のURL
+        widget: list
+        required: false
+        field: { name: url, label: YouTubeのURL, widget: string }
+      - { name: body, label: 本文, widget: markdown, required: false }
+
+  - name: events
+    label: イベント
+    label_singular: イベント
+    folder: src/content/events
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    media_folder: ../../assets/events
+    public_folder: ../../assets/events
+    fields:
+      - { name: title, label: イベント名, widget: string }
+      - name: world
+        label: 対象のワールド
+        widget: relation
+        collection: worlds
+        value_field: "{{slug}}"
+        search_fields: [title]
+        display_fields: [title]
+        required: false
+      - name: startAt
+        label: 開始日時（日本時間）
+        widget: datetime
+        format: "YYYY-MM-DDTHH:mm:ss+09:00"
+      - name: endAt
+        label: 終了日時（日本時間・任意）
+        widget: datetime
+        format: "YYYY-MM-DDTHH:mm:ss+09:00"
+        required: false
+      - { name: place, label: ゲーム内の場所, widget: string, required: false }
+      - { name: cover, label: カバー写真, widget: image, required: false }
+      - { name: body, label: 本文, widget: markdown, required: false }
+
+  - name: news
+    label: お知らせ
+    label_singular: お知らせ
+    folder: src/content/news
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    media_folder: ../../assets/news
+    public_folder: ../../assets/news
+    fields:
+      - { name: title, label: タイトル, widget: string }
+      - name: date
+        label: 日付（日本時間）
+        widget: datetime
+        format: "YYYY-MM-DDTHH:mm:ss+09:00"
+      - name: category
+        label: カテゴリ
+        widget: select
+        options: [お知らせ, アップデート, メンテナンス]
+        default: お知らせ
+      - { name: pinned, label: ピン留め, widget: boolean, default: false }
+      - { name: cover, label: カバー画像（任意）, widget: image, required: false }
+      - { name: body, label: 本文, widget: markdown }
+
+  - name: members
+    label: メンバー
+    label_singular: メンバー
+    folder: src/content/members
+    create: false
+    delete: false
+    extension: yaml
+    format: yaml
+    identifier_field: name
+    media_folder: ../../assets/characters
+    public_folder: ../../assets/characters
+    fields:
+      - { name: name, label: 名前, widget: string }
+      - { name: kana, label: 英字表記（例 PANSSU）, widget: string }
+      - { name: order, label: 並び順, widget: number, value_type: int }
+      - { name: role, label: 担当, widget: string }
+      - name: color
+        label: メンバーカラー
+        widget: select
+        options:
+          - { label: しょうき（赤）, value: shoki }
+          - { label: 強めのおじさん（黄）, value: tsuyooji }
+          - { label: パンっす（青紫）, value: panssu }
+      - { name: image, label: キャラクター画像, widget: image }
+      - { name: profile, label: プロフィール, widget: text }
+      - { name: likes, label: 得意なこと, widget: string, required: false }
+      - { name: quote, label: ひとこと, widget: string, required: false }
+      - { name: youtube, label: YouTubeチャンネルのURL, widget: string }
+      - {
+          name: youtubeChannelId,
+          label: YouTubeチャンネルID（UC から始まる）,
+          widget: string,
+          required: false,
+        }
+
+  - name: settings
+    label: サイト設定
+    files:
+      - name: site
+        label: サイト設定
+        file: src/content/settings.yaml
+        format: yaml
+        fields:
+          - name: discordInvite
+            label: Discord招待リンク
+            widget: string
+            required: false
+            hint: 「無期限」の招待リンクを貼る。空欄の間はボタンが「Discord（準備中）」になります
+          - {
+              name: discordInfoChannel,
+              label: サーバーアドレスを載せているチャンネル名,
+              widget: string,
+              default: "#サーバー情報",
+            }
+          - {
+              name: youtubeChannelId,
+              label: おじパンミュージックのYouTubeチャンネルID,
+              widget: string,
+              required: false,
+            }
+          - { name: xUrl, label: XのURL（任意）, widget: string, required: false }
+          - { name: rules, label: サーバールール, widget: markdown, required: false }
+          - name: faq
+            label: よくある質問
+            widget: list
+            required: false
+            fields:
+              - { name: q, label: 質問, widget: string }
+              - { name: a, label: 答え, widget: text }

@@ -1,0 +1,78 @@
+---
+/**
+ * セクションの頭に置く「英語の大見出し＋日本語の札」。1セクションに1つだけ。
+ * 読み上げソフトには「WORLDS ワールド記録」のように両方が読まれる。
+ */
+interface Props {
+  en: string;
+  ja: string;
+  align?: "start" | "center";
+  tone?: "ink" | "light";
+  as?: "h1" | "h2" | "h3";
+  class?: string;
+}
+
+const { en, ja, align = "start", tone = "ink", as: Tag = "h2", class: klass } = Astro.props;
+---
+
+<div
+  class:list={[
+    "bs-heading",
+    align === "center" && "bs-heading--center",
+    tone === "light" && "bs-heading--light",
+    klass,
+  ]}
+>
+  <Tag class="bs-heading__en">{en}<span class="bs-vh">{` ${ja}`}</span></Tag>
+  <span class="bs-heading__ja" aria-hidden="true">{ja}</span>
+</div>
+
+<style is:global>
+  @layer components {
+    .bs-heading {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      margin: 0 0 var(--space-12);
+    }
+    .bs-heading--center {
+      align-items: center;
+      text-align: center;
+    }
+    .bs-heading__en {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(40px, 7vw, 64px);
+      line-height: 1;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      text-shadow: 4px 4px 0 var(--bs-heading-shadow, var(--brand-gold));
+      overflow-wrap: anywhere;
+    }
+    .bs-heading__ja {
+      align-self: flex-start;
+      display: inline-block;
+      padding: 6px 12px 5px;
+      font-family: var(--font-pixel);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      color: var(--on-dark);
+      background: var(--ink);
+      border-radius: var(--radius-sm);
+      transform: rotate(var(--tilt-left));
+    }
+    .bs-heading--center .bs-heading__ja {
+      align-self: center;
+    }
+    .bs-heading--light .bs-heading__en {
+      color: var(--on-dark);
+      --bs-heading-shadow: var(--brand-red);
+    }
+    .bs-heading--light .bs-heading__ja {
+      background: var(--brand-gold);
+      color: var(--ink);
+    }
+  }
+</style>

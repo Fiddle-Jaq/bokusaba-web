@@ -1,0 +1,45 @@
+---
+import { Font } from "astro:assets";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = "おじパンミュージックが運営するマインクラフトコミュニティ「ぼくらのサバイバル生活」の公式サイト。",
+  noindex = false,
+} = Astro.props;
+const fullTitle = title ? `${title} | ぼくらのサバイバル生活` : "ぼくらのサバイバル生活";
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {/* 部品の <style> が Tailwind より先に読み込まれても、base（preflight）→ components → utilities の順に効くよう、レイヤー順を最初に宣言する */}
+    <style is:inline>@layer theme, base, components, utilities;</style>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <Font cssVariable="--font-dela" preload />
+    <Font cssVariable="--font-zen" />
+    <Font cssVariable="--font-dot" />
+  </head>
+  <body>
+    <slot />
+    <footer class="bs-on-dark bg-brand-navy px-4 py-12 text-on-dark sm:px-8">
+      <div class="mx-auto flex max-w-[1200px] flex-col gap-2">
+        <p class="m-0 font-display text-[20px] leading-snug">ぼくらのサバイバル生活</p>
+        <p class="m-0 text-[14px] leading-relaxed">
+          Minecraft は Mojang Studios の商標です。本サイトは Mojang / Microsoft とは無関係です。
+        </p>
+        <p class="m-0 text-[12px]">© おじパンミュージック</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,346 @@
+---
+/**
+ * 部品の見本（/styleguide）。docs/design-system/components/*\/preview.html と見比べるためのページ。
+ * 検索エンジンには載せない。
+ */
+import { getCollection } from "astro:content";
+import Badge from "../components/Badge.astro";
+import Button from "../components/Button.astro";
+import DiscordButton from "../components/DiscordButton.astro";
+import NowOpenPanel from "../components/NowOpenPanel.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getStatus } from "../lib/status";
+import { toPanelWorld } from "../lib/worlds";
+
+const worlds = await getCollection("worlds");
+const byStart = (a: (typeof worlds)[number], b: (typeof worlds)[number]) =>
+  a.data.startDate.getTime() - b.data.startDate.getTime();
+const openWorld = worlds
+  .filter((w) => getStatus(w.data.startDate, w.data.endDate) === "open")
+  .sort(byStart)[0];
+const soonWorld = worlds
+  .filter((w) => getStatus(w.data.startDate, w.data.endDate) === "soon")
+  .sort(byStart)[0];
+
+/** 面の色と、その上に置く文字色（README「面の上の文字」） */
+const swatches: {
+  group: string;
+  items: { token: string; on: "ink" | "on-dark"; note: string }[];
+}[] = [
+  {
+    group: "地と文字",
+    items: [
+      { token: "paper", on: "ink", note: "背景" },
+      { token: "paper-deep", on: "ink", note: "交互のセクション" },
+      { token: "card", on: "ink", note: "カード" },
+      { token: "ink", on: "on-dark", note: "文字・線・影" },
+      { token: "ink-muted", on: "on-dark", note: "日付・補足" },
+      { token: "line-soft", on: "ink", note: "区切り線だけ" },
+    ],
+  },
+  {
+    group: "ブランド",
+    items: [
+      { token: "brand-red", on: "on-dark", note: "ロゴの星・LIVE" },
+      { token: "brand-blue", on: "on-dark", note: "ロゴ文字の外縁" },
+      { token: "brand-navy", on: "on-dark", note: "夜の帯" },
+      { token: "brand-flame", on: "ink", note: "炎。白文字は置かない" },
+      { token: "brand-gold", on: "ink", note: "金・もうすぐ" },
+      { token: "brand-sky", on: "ink", note: "ダイヤの剣" },
+    ],
+  },
+  {
+    group: "メンバーと機能",
+    items: [
+      { token: "member-shoki", on: "on-dark", note: "しょうき" },
+      { token: "member-tsuyooji", on: "ink", note: "強めのおじさん" },
+      { token: "member-panssu", on: "on-dark", note: "パンっす" },
+      { token: "discord", on: "on-dark", note: "Discordボタン専用" },
+      { token: "status-open", on: "on-dark", note: "公開中" },
+      { token: "status-ended", on: "on-dark", note: "終了" },
+    ],
+  },
+];
+
+const typeScale = [
+  { cls: "display-xl", sample: "BOKUSABA", note: "Dela Gothic One 88px" },
+  { cls: "display-lg", sample: "NOW OPEN", note: "Dela Gothic One 64px" },
+  { cls: "heading-1", sample: "ぼくらのサバイバル生活", note: "heading-1 40px" },
+  { cls: "heading-2", sample: "3ステップで参加", note: "heading-2 28px" },
+  { cls: "heading-3", sample: "ワールド記録を見る", note: "heading-3 20px" },
+  {
+    cls: "lead",
+    sample: "3兄弟ユニット「おじパンミュージック」が運営するマイクラサーバー。",
+    note: "lead 18px / Zen Kaku Gothic New 500",
+  },
+  {
+    cls: "body",
+    sample: "サーバーアドレスは Discord の #サーバー情報 で確認できます。",
+    note: "body 16px / 行間 1.9",
+  },
+  { cls: "small", sample: "2026.12.05 (土) 20:00〜", note: "small 14px" },
+  { cls: "label", sample: "Ver.1.21", note: "DotGothic16 14px（短いラベルだけ）" },
+];
+---
+
+<BaseLayout title="部品の見本" noindex>
+  <main>
+    <header class="border-b-[3px] border-ink bg-paper px-4 pt-12 pb-10 sm:px-8 sm:pt-16">
+      <div class="mx-auto max-w-[1200px]">
+        <SectionHeading en="STYLE GUIDE" ja="部品の見本" as="h1" class="sg-heading--tight" />
+        <p class="m-0 max-w-[36em] text-[16px] font-medium text-ink-muted">
+          docs/design-system の見本（components/*/preview.html）と同じ見た目になっているかを確かめるページです。色はすべてトークン、線は
+          3px のこげ茶、影はぼかさないベタ影です。
+        </p>
+      </div>
+    </header>
+
+    <section class="sg-section bg-paper-deep">
+      <div class="sg-inner">
+        <SectionHeading en="COLORS" ja="色" />
+        <div class="flex flex-col gap-10">
+          {
+            swatches.map((g) => (
+              <div>
+                <h3 class="sg-sub">{g.group}</h3>
+                <ul class="sg-swatches">
+                  {g.items.map((s) => (
+                    <li class="sg-swatch">
+                      <span
+                        class="sg-swatch__chip"
+                        style={`background: var(--${s.token}); color: var(--${s.on})`}
+                      >
+                        あ Aa
+                      </span>
+                      <span class="sg-swatch__name">{s.token}</span>
+                      <span class="sg-swatch__note">{s.note}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-section bg-paper">
+      <div class="sg-inner">
+        <SectionHeading en="TYPE" ja="文字" />
+        <ul class="m-0 flex list-none flex-col gap-6 p-0">
+          {
+            typeScale.map((t) => (
+              <li class="sg-type">
+                <span class="sg-type__note">{t.note}</span>
+                <span class:list={[t.cls, "sg-type__sample"]}>{t.sample}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="sg-section bg-paper-deep">
+      <div class="sg-inner">
+        <SectionHeading en="BUTTON" ja="ボタン" />
+        <div class="flex flex-col gap-8">
+          <div class="sg-row">
+            <DiscordButton url="#" size="lg" />
+            <Button variant="primary">ワールド記録を見る</Button>
+            <Button variant="flame">参加方法</Button>
+            <Button variant="secondary">もっと見る</Button>
+          </div>
+          <div class="sg-row bs-on-dark rounded-lg bg-brand-navy p-6">
+            <DiscordButton url="#" />
+            <Button variant="secondary">お知らせ一覧</Button>
+          </div>
+          <div class="sg-row items-center">
+            <DiscordButton />
+            <span class="text-[14px] font-medium text-ink-muted">
+              ← サイト設定の Discord 招待リンクが空のとき（いまの設定）
+            </span>
+          </div>
+          <div class="max-w-[420px]">
+            <DiscordButton url="#" block />
+            <p class="mt-2 mb-0 text-[14px] font-medium text-ink-muted">
+              block：スマホの下部固定ボタンなど
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-section bg-paper">
+      <div class="sg-inner">
+        <SectionHeading en="BADGE" ja="バッジ" />
+        <div class="sg-row items-center">
+          <Badge tone="open" />
+          <Badge tone="soon" />
+          <Badge tone="ended" />
+          <Badge tone="live" />
+          <Badge tone="java" size="sm">Java版</Badge>
+          <Badge tone="bedrock" size="sm">統合版</Badge>
+          <Badge tone="category" size="sm">アップデート</Badge>
+          <Badge tone="neutral">2026年6月〜 ワールド</Badge>
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-section bg-paper-deep">
+      <div class="sg-inner">
+        <SectionHeading en="HEADING" ja="見出し" />
+        <div class="sg-frame bg-paper">
+          <SectionHeading en="WORLDS" ja="ワールド記録" as="h3" />
+        </div>
+        <div class="sg-frame bs-on-dark mt-8 bg-brand-navy">
+          <SectionHeading en="JOIN" ja="参加方法" tone="light" align="center" as="h3" />
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-section bg-paper">
+      <div class="sg-inner">
+        <SectionHeading en="NOW OPEN" ja="公開中のワールド" />
+        <div class="flex flex-col gap-16">
+          {
+            openWorld && (
+              <figure class="m-0">
+                <NowOpenPanel world={toPanelWorld(openWorld)} discordUrl="#" />
+                <figcaption class="sg-caption">
+                  公開中（サンプルデータ）。Discord ボタンは招待リンクが入ったときの見た目
+                </figcaption>
+              </figure>
+            )
+          }
+          {
+            soonWorld && (
+              <figure class="m-0">
+                <NowOpenPanel world={toPanelWorld(soonWorld)} />
+                <figcaption class="sg-caption">
+                  公開前は COMING SOON。濃い accent ではロゴのベタ影が外れる（ロゴは No.3 を仮置き）。ボタンはいまのサイト設定
+                </figcaption>
+              </figure>
+            )
+          }
+          {
+            openWorld && (
+              <figure class="m-0 max-w-[420px]">
+                <NowOpenPanel world={toPanelWorld(openWorld)} discordUrl="#" />
+                <figcaption class="sg-caption">
+                  置かれた幅が 720px 未満のときは縦に積む（コンテナクエリ）
+                </figcaption>
+              </figure>
+            )
+          }
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .sg-section {
+    padding: var(--space-16) var(--space-4);
+    overflow-x: clip;
+    border-bottom: var(--stroke) solid var(--ink);
+  }
+  @media (min-width: 640px) {
+    .sg-section {
+      padding: var(--space-24) var(--space-8);
+    }
+  }
+  .sg-inner {
+    max-width: var(--bp-lg);
+    margin: 0 auto;
+  }
+  :global(.sg-heading--tight) {
+    margin-bottom: var(--space-6);
+  }
+  .sg-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-6);
+    align-items: flex-start;
+  }
+  .sg-frame {
+    padding: var(--space-8) var(--space-6) var(--space-2);
+    border: var(--stroke) solid var(--ink);
+    border-radius: var(--radius-lg);
+  }
+  .sg-sub {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 1.45;
+  }
+  .sg-swatches {
+    list-style: none;
+    margin: 0;
+    padding: 0 8px 8px 0;
+    display: grid;
+    gap: var(--space-6) var(--space-4);
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+  .sg-swatch {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .sg-swatch__chip {
+    display: grid;
+    place-items: center;
+    height: 72px;
+    margin-bottom: var(--space-2);
+    font-family: var(--font-display);
+    font-size: 20px;
+    border: var(--stroke) solid var(--ink);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sticker-sm);
+  }
+  .sg-swatch__name {
+    font-family: var(--font-pixel);
+    font-size: 14px;
+    letter-spacing: 0.04em;
+  }
+  .sg-swatch__note {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+  .sg-type {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-bottom: var(--space-6);
+    border-bottom: var(--stroke-hair) dashed var(--line-soft);
+  }
+  .sg-type__note {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+  .sg-type__sample {
+    overflow-wrap: anywhere;
+    word-break: auto-phrase;
+  }
+  /* スマホでは大見出しを縮める（README「文字」） */
+  .sg-type__sample.display-xl {
+    font-size: clamp(48px, 11vw, 88px);
+  }
+  .sg-type__sample.display-lg {
+    font-size: clamp(40px, 8vw, 64px);
+  }
+  .sg-type__sample.heading-1 {
+    font-size: clamp(28px, 5vw, 40px);
+  }
+  .sg-caption {
+    margin-top: var(--space-4);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.7;
+    color: var(--ink-muted);
+  }
+</style>

@@ -1,0 +1,69 @@
+---
+/**
+ * 横に流れる帯。NOW OPEN と COMING SOON の告知だけに使い、1ページに1本まで。
+ * 1周目の最初だけを読み上げ対象にし、繰り返しは aria-hidden にする。
+ */
+interface Props {
+  items?: string[];
+  tone?: "red" | "gold";
+  class?: string;
+}
+
+const { items = ["NOW OPEN"], tone = "red", class: klass } = Astro.props;
+const row: { text: string; hidden: boolean }[] = [];
+for (let r = 0; r < 2; r++)
+  for (let i = 0; i < 4; i++) for (const text of items) row.push({ text, hidden: r + i > 0 });
+---
+
+<div class:list={["bs-marquee", tone === "gold" && "bs-marquee--gold", klass]}>
+  <div class="bs-marquee__track">
+    {
+      row.map((it) => (
+        <span class="bs-marquee__item" aria-hidden={it.hidden ? "true" : undefined}>
+          {it.text}
+        </span>
+      ))
+    }
+  </div>
+</div>
+
+<style is:global>
+  @layer components {
+    .bs-marquee {
+      overflow: hidden;
+      background: var(--brand-red);
+      color: var(--on-dark);
+      border-block: var(--stroke) solid var(--ink);
+    }
+    .bs-marquee--gold {
+      background: var(--brand-gold);
+      color: var(--ink);
+    }
+    .bs-marquee__track {
+      display: flex;
+      width: max-content;
+      animation: bs-marquee 22s linear infinite;
+    }
+    .bs-marquee__item {
+      padding: var(--space-3) var(--space-6);
+      font-family: var(--font-display);
+      font-size: 20px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .bs-marquee__item::after {
+      content: "★";
+      margin-left: var(--space-6);
+    }
+    @keyframes bs-marquee {
+      to {
+        transform: translateX(-50%);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bs-marquee__track {
+        animation: none;
+      }
+    }
+  }
+</style>

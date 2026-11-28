@@ -1,0 +1,98 @@
+/**
+ * コンテンツの型（docs/design.md「コンテンツモデル」）。
+ * ここを変えたら public/admin/config.yml も必ず同じ内容に更新すること。
+ * 日時はすべて日本時間・+09:00 付き ISO 形式で書く（例 2026-12-05T20:00:00+09:00）。
+ */
+import { defineCollection, reference } from "astro:content";
+import { file, glob } from "astro/loaders";
+import { z } from "astro/zod";
+import { parse as parseYaml } from "yaml";
+
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "#RRGGBB の形で入力してください");
+
+const worlds = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/worlds" }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      catch: z.string().optional(),
+      startDate: z.coerce.date(),
+      /** 空欄 = 無期限で公開 */
+      endDate: z.coerce.date().nullish(),
+      edition: z.enum(["java", "bedrock", "both"]),
+      logo: image(),
+      /** ロゴの後ろに敷く色。NowOpenPanel・WorldCard の絵・ワールド詳細の帯だけで使う */
+      accent: hexColor,
+      /** ロゴの番号などの札（No.9 / BOKUSABA II No.3） */
+      label: z.string().optional(),
+      version: z.string().optional(),
+      cover: image().optional(),
+      gallery: z.array(image()).default([]),
+      youtube: z.array(z.url()).default([]),
+    }),
+});
+
+const events = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/events" }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      world: reference("worlds").optional(),
+      startAt: z.coerce.date(),
+      endAt: z.coerce.date().nullish(),
+      /** ゲーム内の場所 */
+      place: z.string().optional(),
+      cover: image().optional(),
+    }),
+});
+
+const news = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/news" }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      date: z.coerce.date(),
+      category: z.enum(["お知らせ", "アップデート", "メンテナンス"]),
+      pinned: z.boolean().default(false),
+      cover: image().optional(),
+    }),
+});
+
+const members = defineCollection({
+  loader: glob({ pattern: "**/*.yaml", base: "./src/content/members" }),
+  schema: ({ image }) =>
+    z.object({
+      name: z.string(),
+      kana: z.string(),
+      order: z.number().int(),
+      /** 担当 */
+      role: z.string(),
+      /** メンバーカラー。トークン member-<color> を使う（HEX は持たない） */
+      color: z.enum(["shoki", "tsuyooji", "panssu"]),
+      image: image(),
+      profile: z.string(),
+      likes: z.string().optional(),
+      /** ひとこと */
+      quote: z.string().optional(),
+      youtube: z.url(),
+      youtubeChannelId: z.string().optional(),
+    }),
+});
+
+/** サイト設定は1ファイル（src/content/settings.yaml）を1件のエントリ "site" として読む */
+const settings = defineCollection({
+  loader: file("src/content/settings.yaml", {
+    parser: (text) => ({ site: parseYaml(text) ?? {} }),
+  }),
+  schema: z.object({
+    /** 空欄の間は Discord ボタンが「Discord（準備中）」になる */
+    discordInvite: z.union([z.url(), z.literal("")]).default(""),
+    discordInfoChannel: z.string().default("#サーバー情報"),
+    youtubeChannelId: z.string().optional(),
+    xUrl: z.union([z.url(), z.literal("")]).optional(),
+    rules: z.string().default(""),
+    faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
+  }),
+});
+
+export const collections = { worlds, events, news, members, settings };

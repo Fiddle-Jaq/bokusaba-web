@@ -1,0 +1,98 @@
+---
+/**
+ * 状態や種類を短い言葉で示すバッジ（DotGothic16）。
+ * 子要素を省くと open / soon / ended / live は決まった言葉を出す。状態は色だけで伝えない。
+ */
+import { STATUS_LABEL } from "../lib/status";
+
+type Tone = "open" | "soon" | "ended" | "live" | "java" | "bedrock" | "category" | "neutral";
+
+interface Props {
+  tone?: Tone;
+  size?: "md" | "sm";
+  class?: string;
+}
+
+const { tone = "neutral", size = "md", class: klass } = Astro.props;
+const hasSlot = Astro.slots.has("default");
+const fallback = (STATUS_LABEL as Record<string, string>)[tone] ?? "";
+const dot = tone === "live" || tone === "open";
+---
+
+<span
+  class:list={["bs-badge", `bs-badge--${tone}`, size === "sm" && "bs-badge--sm", klass]}
+  data-tone={tone}
+>
+  {dot && <span class="bs-badge__dot" aria-hidden="true" />}
+  <span class="bs-badge__text">{hasSlot ? <slot /> : fallback}</span>
+</span>
+
+<style is:global>
+  @layer components {
+    .bs-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px 4px;
+      font-family: var(--font-pixel);
+      font-size: 14px;
+      line-height: 1;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      color: var(--ink);
+      background: var(--card);
+      border: 2.5px solid var(--ink);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-sticker-sm);
+    }
+    .bs-badge--sm {
+      font-size: 12px;
+      padding: 4px 9px 3px;
+      box-shadow: none;
+    }
+    .bs-badge--open {
+      background: var(--status-open);
+      color: var(--on-dark);
+    }
+    .bs-badge--soon {
+      background: var(--brand-gold);
+    }
+    .bs-badge--ended {
+      background: var(--status-ended);
+      color: var(--on-dark);
+    }
+    .bs-badge--live {
+      background: var(--brand-red);
+      color: var(--on-dark);
+    }
+    .bs-badge--java {
+      background: var(--paper-deep);
+    }
+    .bs-badge--bedrock {
+      background: var(--brand-sky);
+    }
+    .bs-badge--category {
+      background: var(--paper-deep);
+      box-shadow: none;
+    }
+    .bs-badge__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .bs-badge--live .bs-badge__dot {
+      animation: bs-pulse 1.2s ease-in-out infinite;
+    }
+    @keyframes bs-pulse {
+      50% {
+        opacity: 0.25;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bs-badge--live .bs-badge__dot {
+        animation: none;
+      }
+    }
+  }
+</style>
