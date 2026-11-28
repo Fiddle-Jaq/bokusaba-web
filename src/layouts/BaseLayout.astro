@@ -41,6 +41,7 @@ const ogImage = Astro.site ? new URL("/og.png", Astro.site).href : "/og.png";
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     {canonical && <link rel="canonical" href={canonical} />}
+    {canonical && <meta property="og:url" content={canonical} />}
     <meta property="og:type" content={Astro.url.pathname === "/" ? "website" : "article"} />
     <meta property="og:site_name" content={SITE} />
     <meta property="og:title" content={title ?? SITE} />

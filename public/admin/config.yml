@@ -1,10 +1,10 @@
 # Sveltia CMS の設定。src/content.config.ts のスキーマと同じ内容に保つこと。
-# ログインには認証用 Worker（sveltia-cms-auth）が必要。デプロイしたら base_url のコメントを外して URL を入れる。
+# ログインは認証用 Worker（sveltia-cms-auth）が GitHub との間を中継する。
 backend:
   name: github
   repo: Fiddle-Jaq/bokusaba-web
   branch: main
-  # base_url: https://sveltia-cms-auth.<アカウント>.workers.dev
+  base_url: https://sveltia-cms-auth.ojipan.workers.dev
   commit_messages:
     create: "{{collection}}「{{slug}}」を追加"
     update: "{{collection}}「{{slug}}」を更新"
