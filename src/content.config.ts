@@ -11,10 +11,16 @@ import { parse as parseYaml } from "yaml";
 /** 管理画面で空欄にした任意の日時（"" や null）は「なし」として読む */
 const optionalDate = z.preprocess((v) => (v === "" ? null : v), z.coerce.date().nullish());
 
+/**
+ * ID はファイル名（拡張子なし）そのもの。管理画面（Sveltia CMS）の関連づけ（イベント → ワールド、配信 → メンバー）は
+ * ファイル名を値として保存するので、Astro 標準の ID（記号を落として作り直す）だと日本語の記号などでずれることがある。
+ */
+const fileStemId = ({ entry }: { entry: string }) => entry.replace(/\.(md|ya?ml)$/, "");
+
 const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "#RRGGBB の形で入力してください");
 
 const worlds = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/worlds" }),
+  loader: glob({ pattern: "**/*.md", base: "./src/content/worlds", generateId: fileStemId }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
@@ -37,7 +43,7 @@ const worlds = defineCollection({
 });
 
 const events = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/events" }),
+  loader: glob({ pattern: "**/*.md", base: "./src/content/events", generateId: fileStemId }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
@@ -51,7 +57,7 @@ const events = defineCollection({
 });
 
 const news = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/news" }),
+  loader: glob({ pattern: "**/*.md", base: "./src/content/news", generateId: fileStemId }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
@@ -63,7 +69,7 @@ const news = defineCollection({
 });
 
 const members = defineCollection({
-  loader: glob({ pattern: "**/*.yaml", base: "./src/content/members" }),
+  loader: glob({ pattern: "**/*.yaml", base: "./src/content/members", generateId: fileStemId }),
   schema: ({ image }) =>
     z.object({
       name: z.string(),
@@ -85,7 +91,7 @@ const members = defineCollection({
 
 /** 配信予定（任意）。YouTube で配信枠を作る前に告知したいときだけ使う */
 const streams = defineCollection({
-  loader: glob({ pattern: "**/*.yaml", base: "./src/content/streams" }),
+  loader: glob({ pattern: "**/*.yaml", base: "./src/content/streams", generateId: fileStemId }),
   schema: z.object({
     member: reference("members"),
     title: z.string(),

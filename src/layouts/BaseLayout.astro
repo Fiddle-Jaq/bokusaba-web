@@ -26,7 +26,8 @@ const {
   bare = false,
 } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE}` : `${SITE} | おじパンミュージックのマイクラサーバー`;
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+// 検索エンジンに出さないページ（noindex）には、canonical と og:url を出さない
+const canonical = Astro.site && !noindex ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const ogImage = Astro.site ? new URL("/og.png", Astro.site).href : "/og.png";
 ---
 

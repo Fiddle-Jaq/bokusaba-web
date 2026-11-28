@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!docs", "!src/styles/tokens.css", "!package-lock.json"]
+    "includes": ["**", "!docs", "!src/content", "!src/styles/tokens.css", "!package-lock.json"]
   },
   "formatter": {
     "enabled": true,

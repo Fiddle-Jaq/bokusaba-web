@@ -16,6 +16,12 @@ app_title: ぼくサバ 管理画面
 logo:
   src: /favicon.png
 
+# ファイル名（＝ページの URL）は英小文字・数字・ハイフンだけにする。
+# サイト側（src/content.config.ts）はファイル名をそのまま ID に使うので、関連づけ（イベント → ワールドなど）とずれない
+slug:
+  encoding: ascii
+  clean_accents: true
+
 # 空欄の任意項目はファイルに書かない（空文字だと日付などの読み込みでビルドが止まるため）
 output:
   omit_empty_optional_fields: true
@@ -31,7 +37,7 @@ collections:
     create: true
     extension: md
     format: frontmatter
-    slug: "{{year}}-{{month}}-{{slug}}"
+    slug: "{{year}}-{{month}}-{{fields._slug}}"
     media_folder: ../../assets/worlds
     public_folder: ../../assets/worlds
     fields:
@@ -82,7 +88,15 @@ collections:
         label: 関連動画のURL
         widget: list
         required: false
-        field: { name: url, label: YouTubeのURL, widget: string }
+        field:
+          name: url
+          label: YouTubeのURL
+          widget: string
+          pattern:
+            [
+              '^https://(www\.)?(youtube\.com|youtu\.be)/\S+$',
+              "https://www.youtube.com/watch?v=… の形で入れてください",
+            ]
       - { name: body, label: 本文, widget: markdown, required: false }
 
   - name: events
@@ -92,7 +106,7 @@ collections:
     create: true
     extension: md
     format: frontmatter
-    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    slug: "{{year}}-{{month}}-{{day}}-{{fields._slug}}"
     media_folder: ../../assets/events
     public_folder: ../../assets/events
     fields:
@@ -125,7 +139,7 @@ collections:
     create: true
     extension: md
     format: frontmatter
-    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    slug: "{{year}}-{{month}}-{{day}}-{{fields._slug}}"
     media_folder: ../../assets/news
     public_folder: ../../assets/news
     fields:
@@ -170,13 +184,16 @@ collections:
       - { name: profile, label: プロフィール, widget: text }
       - { name: likes, label: 得意なこと, widget: string, required: false }
       - { name: quote, label: ひとこと, widget: string, required: false }
-      - { name: youtube, label: YouTubeチャンネルのURL, widget: string }
-      - {
-          name: youtubeChannelId,
-          label: YouTubeチャンネルID（UC から始まる）,
-          widget: string,
-          required: false,
-        }
+      - name: youtube
+        label: YouTubeチャンネルのURL
+        widget: string
+        pattern:
+          ['^https://(www\.)?youtube\.com/\S+$', "https://youtube.com/@… の形で入れてください"]
+      - name: youtubeChannelId
+        label: YouTubeチャンネルID（UC から始まる）
+        widget: string
+        required: false
+        pattern: ['^UC[\w-]{22}$', "UC から始まる24文字の ID を入れてください"]
 
   - name: streams
     label: 配信予定
@@ -186,7 +203,7 @@ collections:
     create: true
     extension: yaml
     format: yaml
-    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    slug: "{{year}}-{{month}}-{{day}}-{{fields._slug}}"
     identifier_field: title
     fields:
       - name: member
@@ -201,12 +218,11 @@ collections:
         label: 開始日時（日本時間）
         widget: datetime
         input_timezone: Asia/Tokyo
-      - {
-          name: url,
-          label: 配信ページのURL（任意。空ならメンバーのチャンネル）,
-          widget: string,
-          required: false,
-        }
+      - name: url
+        label: 配信ページのURL（任意。空ならメンバーのチャンネル）
+        widget: string
+        required: false
+        pattern: ['^https://\S+$', "https:// から始まる URL を入れてください"]
 
   - name: settings
     label: サイト設定
@@ -221,19 +237,27 @@ collections:
             widget: string
             required: false
             hint: 「無期限」の招待リンクを貼る。空欄の間はボタンが「Discord（準備中）」になります
+            pattern:
+              [
+                '^https://(discord\.gg|discord\.com/invite)/\S+$',
+                "https://discord.gg/… の形で入れてください",
+              ]
           - {
               name: discordInfoChannel,
               label: サーバーアドレスを載せているチャンネル名,
               widget: string,
               default: "#サーバー情報",
             }
-          - {
-              name: youtubeChannelId,
-              label: おじパンミュージックのYouTubeチャンネルID,
-              widget: string,
-              required: false,
-            }
-          - { name: xUrl, label: XのURL（任意）, widget: string, required: false }
+          - name: youtubeChannelId
+            label: おじパンミュージックのYouTubeチャンネルID
+            widget: string
+            required: false
+            pattern: ['^UC[\w-]{22}$', "UC から始まる24文字の ID を入れてください"]
+          - name: xUrl
+            label: XのURL（任意）
+            widget: string
+            required: false
+            pattern: ['^https://(x|twitter)\.com/\S+$', "https://x.com/… の形で入れてください"]
           - { name: rules, label: サーバールール, widget: markdown, required: false }
           - name: faq
             label: よくある質問
