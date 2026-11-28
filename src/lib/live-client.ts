@@ -1,7 +1,7 @@
 /**
  * 配信 Worker（workers/live）の JSON を読み、StreamSchedule の行を並べ直す（ブラウザ側）。
  *
- * JSON の形（workers/live/src/index.ts の LivePayload と同じ）:
+ * JSON の形（型はこのファイルの LivePayload。workers/live もここから読み込む）:
  *   { updatedAt: string, items: [{ channelId, videoId, title, status: "live" | "upcoming", startAt, url }] }
  *
  * 読めなかったとき（URL 未設定・Worker 未公開・通信エラー）は、ビルド時に出した手動の告知をそのまま残す。

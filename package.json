@@ -11,7 +11,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "lint": "biome check ."
+    "lint": "biome check .",
+    "deploy": "astro build && wrangler deploy",
+    "deploy:live": "wrangler deploy -c workers/live/wrangler.jsonc"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -23,7 +25,8 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@biomejs/biome": "^2.6.9",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "^4.169.0"
   },
   "allowScripts": {
     "esbuild@0.27.7": true

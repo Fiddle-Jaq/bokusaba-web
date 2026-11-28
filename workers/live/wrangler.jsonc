@@ -1,0 +1,26 @@
+// 配信 Worker（配信予定・配信中の JSON）。サイト本体とは別の Worker。
+// 初回の準備（KV の作成・API キーの登録・デプロイ）は docs の手順を参照。
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "bokusaba-live",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "triggers": {
+    // 5分おき（YouTube Data API は 1日 288 ユニット、KV の書き込みは 1日 288 回）
+    "crons": ["*/5 * * * *"]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "LIVE",
+      // `npx wrangler kv namespace create LIVE` で出た id に書き換える
+      "id": "REPLACE_WITH_KV_NAMESPACE_ID"
+    }
+  ],
+  "vars": {
+    // おじパンミュージック・しょうき・パンっす（強めのおじさんは ID が分かったら足す）
+    "CHANNEL_IDS": "UCySlhk4_46aKmjbf6-3xW5w,UCi-a7CsRqkuN3Xois0ovQJg,UCMLeuLmZVtaq-XgALrlfapg",
+    // サイトの URL が決まったら、そのオリジンだけにする（例 https://bokusaba.example.workers.dev）
+    "ALLOWED_ORIGINS": "*"
+  }
+  // シークレット: YOUTUBE_API_KEY（`npx wrangler secret put YOUTUBE_API_KEY`）
+}
