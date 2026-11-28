@@ -24,7 +24,7 @@ export default defineConfig({
       provider: fontProviders.google(),
       name: "Zen Kaku Gothic New",
       cssVariable: "--font-zen",
-      weights: [400, 500, 700],
+      weights: [400, 700],
       subsets: ["japanese", "latin"],
       fallbacks: ["Hiragino Sans", "Yu Gothic", "Meiryo", "sans-serif"],
     },
