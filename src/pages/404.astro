@@ -1,0 +1,165 @@
+---
+/** 見つからないページ。パンっすが迷子になっている。 */
+import { Image } from "astro:assets";
+import panssu from "../assets/characters/member-panssu.webp";
+import Button from "../components/Button.astro";
+import SpeechBubble from "../components/SpeechBubble.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { NAV_ITEMS } from "../lib/nav";
+---
+
+<BaseLayout title="ページが見つかりません" noindex>
+  <section class="lost">
+    <div class="lost__inner">
+      <div class="lost__art">
+        <p class="lost__code" aria-hidden="true">404</p>
+        <div class="lost__char" data-bounce>
+          <Image src={panssu} alt="キョロキョロしているパンっすのキャラクター" widths={[280, 560]} sizes="280px" />
+        </div>
+        <div class="lost__bubble">
+          <SpeechBubble tail="top" tone="gold">あれ、ここどこ…？</SpeechBubble>
+        </div>
+      </div>
+      <div class="lost__text">
+        <h1 class="lost__title">迷子になっちゃった</h1>
+        <p class="lost__lead">
+          お探しのページは見つかりませんでした。URLがまちがっているか、ページが移動したのかもしれません。
+        </p>
+        <Button href="/" variant="primary" size="lg">トップへもどる</Button>
+        <nav class="lost__nav" aria-label="ほかのページ">
+          <ul>
+            {
+              NAV_ITEMS.map(([en, ja, href]) => (
+                <li>
+                  <a href={href}>
+                    <span class="lost__en">{en}</span>
+                    <span class="lost__ja">{ja}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lost {
+    padding: var(--space-12) var(--space-4) var(--space-24);
+    background: var(--paper);
+    overflow-x: clip;
+  }
+  .lost__inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: grid;
+    gap: var(--space-12);
+    align-items: center;
+  }
+  .lost__art {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    padding-top: var(--space-6);
+  }
+  .lost__code {
+    position: absolute;
+    inset: 0 0 auto;
+    margin: 0;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: clamp(88px, 26vw, 220px);
+    line-height: 1;
+    color: var(--paper-deep);
+    -webkit-text-stroke: 3px var(--ink);
+    text-shadow: 6px 6px 0 var(--brand-gold);
+    user-select: none;
+  }
+  .lost__char {
+    position: relative;
+    width: min(240px, 66vw);
+    margin-top: clamp(60px, 16vw, 120px);
+    transform: rotate(-12deg);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .lost__char:hover {
+    transform: rotate(-4deg) translateY(-8px);
+  }
+  .lost__char :global(img) {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(5px 5px 0 var(--ink));
+  }
+  .lost__bubble {
+    position: relative;
+    margin-top: var(--space-4);
+  }
+  .lost__title {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(26px, 7.4vw, 52px);
+    line-height: 1.25;
+    word-break: auto-phrase;
+  }
+  .lost__lead {
+    margin: 0 0 var(--space-8);
+    max-width: 30em;
+    font-size: 16px;
+    line-height: 1.9;
+    word-break: auto-phrase;
+  }
+  .lost__nav ul {
+    list-style: none;
+    margin: var(--space-12) 0 0;
+    padding: var(--space-6) 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-2) var(--space-6);
+    border-top: var(--stroke-hair) dashed var(--line-soft);
+  }
+  .lost__nav a {
+    display: flex;
+    flex-direction: column;
+    min-height: 44px;
+    padding: var(--space-2) 0;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .lost__nav a:hover .lost__en {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 4px;
+  }
+  .lost__en {
+    font-family: var(--font-display);
+    font-size: 18px;
+  }
+  .lost__ja {
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+  @media (min-width: 640px) {
+    .lost {
+      padding: var(--space-16) var(--space-8) var(--space-32);
+    }
+    .lost__nav ul {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (min-width: 1024px) {
+    .lost__inner {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lost__char {
+      transition: none;
+    }
+    .lost__char:hover {
+      transform: rotate(-12deg);
+    }
+  }
+</style>

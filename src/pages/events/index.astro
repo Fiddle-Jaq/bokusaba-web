@@ -1,0 +1,80 @@
+---
+/** イベント一覧。開催中 / 開催予定 / 終了 のタブ（JS が動かないときは全部を縦に並べる）。 */
+import EventCard from "../../components/EventCard.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import Tabs from "../../components/Tabs.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { eventHref, eventStatus, getEventsSorted, getWorldsSorted } from "../../lib/content";
+import type { Status } from "../../lib/status";
+
+const events = await getEventsSorted();
+const worldNames = new Map((await getWorldsSorted()).map((w) => [w.id, w.data.title]));
+const groups: { id: Status; label: string; empty: string }[] = [
+  { id: "open", label: "開催中", empty: "いま開催中のイベントはありません。" },
+  {
+    id: "soon",
+    label: "開催予定",
+    empty: "予定しているイベントはまだありません。決まったら Discord でもお知らせします。",
+  },
+  { id: "ended", label: "終了", empty: "終わったイベントはまだありません。" },
+];
+const byStatus = (s: Status) => events.filter((e) => eventStatus(e) === s);
+const initial = groups.find((g) => byStatus(g.id).length > 0)?.id ?? "soon";
+---
+
+<BaseLayout
+  title="イベント"
+  description="ぼくらのサバイバル生活のイベント一覧。開催中・開催予定・終わったイベントを確認できます。"
+  current="EVENTS"
+>
+  <PageHeader
+    en="EVENTS"
+    ja="イベント"
+    lead="建築コンテストや討伐ナイトなど、ワールドでみんなと遊ぶイベントの予定です。日時はすべて日本時間です。"
+  />
+  <section class="bs-section bs-section--flush-top">
+    <div class="bs-container">
+      <Tabs
+        id="events"
+        label="イベントの状態"
+        initial={initial}
+        tabs={groups.map((g) => ({ id: g.id, label: g.label, count: byStatus(g.id).length }))}
+      >
+        {
+          groups.map((g) => {
+            const list = byStatus(g.id);
+            return (
+              <section data-tab-panel={g.id}>
+                <h2 class="bs-tabs__title">{g.label}</h2>
+                {list.length > 0 ? (
+                  <div class="event-grid">
+                    {list.map((e) => (
+                      <EventCard
+                        title={e.data.title}
+                        startAt={e.data.startAt}
+                        endAt={e.data.endAt}
+                        world={e.data.world ? worldNames.get(e.data.world.id) : undefined}
+                        href={eventHref(e)}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <p class="bs-empty">{g.empty}</p>
+                )}
+              </section>
+            );
+          })
+        }
+      </Tabs>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .event-grid {
+    display: grid;
+    gap: var(--space-6);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    padding: 0 8px 8px 0;
+  }
+</style>

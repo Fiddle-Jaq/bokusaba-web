@@ -187,3 +187,92 @@
     }
   }
 }
+
+/* ---------- 本文（Markdown の本文・サイト設定の文章） ---------- */
+@layer components {
+  .bs-prose {
+    max-width: 40em;
+    font-size: 16px;
+    line-height: 1.9;
+    word-break: auto-phrase;
+    overflow-wrap: anywhere;
+  }
+  .bs-prose > * {
+    margin: 0 0 1.2em;
+  }
+  .bs-prose > :last-child {
+    margin-bottom: 0;
+  }
+  .bs-prose h2,
+  .bs-prose h3 {
+    margin-top: 1.8em;
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.4;
+  }
+  .bs-prose h2 {
+    font-size: 24px;
+  }
+  .bs-prose h3 {
+    font-size: 20px;
+  }
+  .bs-prose ul,
+  .bs-prose ol {
+    padding-left: 1.4em;
+  }
+  .bs-prose ul {
+    list-style: square;
+  }
+  .bs-prose ol {
+    list-style: decimal;
+  }
+  .bs-prose li + li {
+    margin-top: 0.4em;
+  }
+  .bs-prose a {
+    color: var(--brand-blue);
+    font-weight: 700;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .bs-prose strong {
+    font-weight: 700;
+    background: linear-gradient(transparent 62%, var(--brand-gold) 62%);
+  }
+  .bs-prose code {
+    font-family: var(--font-pixel);
+    font-size: 0.95em;
+    padding: 1px 6px;
+    background: var(--paper-deep);
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .bs-prose img {
+    max-width: 100%;
+    height: auto;
+    border: var(--stroke) solid var(--ink);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sticker);
+  }
+  .bs-prose blockquote {
+    margin-left: 0;
+    padding: var(--space-3) var(--space-4);
+    background: var(--card);
+    border-left: var(--stroke-bold) solid var(--brand-gold);
+    border-radius: var(--radius-sm);
+  }
+  .bs-card {
+    padding: var(--space-6);
+    background: var(--card);
+    border: var(--stroke) solid var(--ink);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sticker);
+  }
+  .bs-subheading {
+    margin: 0 0 var(--space-6);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(22px, 3vw, 28px);
+    line-height: 1.35;
+  }
+}

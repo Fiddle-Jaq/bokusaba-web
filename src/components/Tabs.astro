@@ -1,0 +1,163 @@
+---
+/**
+ * タブ。JavaScript が動かないときは、タブを出さずにすべてのパネルを見出し付きで縦に並べる。
+ * 使い方: <Tabs id="events" tabs={[{ id: "open", label: "開催中" }, ...]}> の中に
+ *   <section data-tab-panel="open"><h2 class="bs-tabs__title">開催中</h2>...</section> を並べる。
+ */
+interface Props {
+  id: string;
+  tabs: { id: string; label: string; count?: number }[];
+  /** 最初に開くタブ。省くと先頭 */
+  initial?: string;
+  label: string;
+}
+
+const { id, tabs, initial = tabs[0]?.id, label } = Astro.props;
+---
+
+<div class="bs-tabs" data-tabs data-initial={initial} id={id}>
+  <div class="bs-tabs__list" role="tablist" aria-label={label} hidden>
+    {
+      tabs.map((t) => (
+        <button
+          class="bs-tabs__tab"
+          type="button"
+          role="tab"
+          id={`${id}-tab-${t.id}`}
+          aria-controls={`${id}-panel-${t.id}`}
+          aria-selected="false"
+          tabindex="-1"
+          data-tab={t.id}
+        >
+          {t.label}
+          {t.count !== undefined && <span class="bs-tabs__count">{t.count}</span>}
+        </button>
+      ))
+    }
+  </div>
+  <div class="bs-tabs__panels">
+    <slot />
+  </div>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-tabs]")) {
+    const list = root.querySelector<HTMLElement>("[role=tablist]");
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>("[role=tab]")];
+    const panels = [...root.querySelectorAll<HTMLElement>("[data-tab-panel]")];
+    if (!list || tabs.length === 0) continue;
+    for (const p of panels) {
+      p.id = `${root.id}-panel-${p.dataset.tabPanel}`;
+      p.setAttribute("role", "tabpanel");
+      p.setAttribute("aria-labelledby", `${root.id}-tab-${p.dataset.tabPanel}`);
+      p.tabIndex = 0;
+    }
+    const select = (id: string, focus = false) => {
+      for (const t of tabs) {
+        const on = t.dataset.tab === id;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+      }
+      for (const p of panels) p.hidden = p.dataset.tabPanel !== id;
+    };
+    // URL の #panel-id で開くタブを選べるようにする
+    const fromHash = tabs.find((t) => location.hash === `#${root.id}-${t.dataset.tab}`)?.dataset.tab;
+    list.hidden = false;
+    root.classList.add("is-tabbed");
+    select(fromHash ?? root.dataset.initial ?? tabs[0].dataset.tab ?? "");
+    for (const t of tabs) {
+      t.addEventListener("click", () => select(t.dataset.tab ?? ""));
+      t.addEventListener("keydown", (e) => {
+        const i = tabs.indexOf(t);
+        let next = -1;
+        if (e.key === "ArrowRight") next = (i + 1) % tabs.length;
+        if (e.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
+        if (e.key === "Home") next = 0;
+        if (e.key === "End") next = tabs.length - 1;
+        if (next < 0) return;
+        e.preventDefault();
+        select(tabs[next].dataset.tab ?? "", true);
+      });
+    }
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .bs-tabs__list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      margin: 0 0 var(--space-8);
+    }
+    .bs-tabs__list[hidden] {
+      display: none;
+    }
+    .bs-tabs__tab {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: 44px;
+      padding: var(--space-2) var(--space-4);
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--card);
+      border: var(--stroke) solid var(--ink);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-sticker-sm);
+      cursor: pointer;
+      transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .bs-tabs__tab:hover {
+      transform: translate(-1px, -1px);
+    }
+    .bs-tabs__tab[aria-selected="true"] {
+      background: var(--brand-gold);
+      transform: translate(3px, 3px);
+      box-shadow: var(--shadow-pressed);
+    }
+    .bs-tabs__count {
+      min-width: 1.6em;
+      padding: 1px 6px;
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      line-height: 1.4;
+      text-align: center;
+      color: var(--on-dark);
+      background: var(--ink);
+      border-radius: var(--radius-pill);
+    }
+    .bs-tabs__panels {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-12);
+    }
+    .bs-tabs [data-tab-panel][hidden] {
+      display: none;
+    }
+    .bs-tabs [data-tab-panel]:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 8px;
+      border-radius: var(--radius-md);
+    }
+    .bs-tabs__title {
+      margin: 0 0 var(--space-6);
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 22px;
+      line-height: 1.4;
+    }
+    /* タブが動いているときは、パネルの見出しを読み上げ用だけにする */
+    .is-tabbed .bs-tabs__title {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+</style>

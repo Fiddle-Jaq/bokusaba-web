@@ -1,0 +1,167 @@
+---
+/**
+ * メンバー紹介。1人ずつ横長の段にして、大きなキャラ（MemberSticker）とプロフィールを左右交互に並べる。
+ * 並びは長男から（しょうき → 強めのおじさん → パンっす）。紹介文とひとことは本人の言葉を使う。
+ */
+import Button from "../components/Button.astro";
+import Divider from "../components/Divider.astro";
+import JoinSteps from "../components/JoinSteps.astro";
+import MemberSticker from "../components/MemberSticker.astro";
+import PageHeader from "../components/PageHeader.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getMembersSorted, MEMBER_COLORS } from "../lib/content";
+
+const members = await getMembersSorted();
+const tilts = ["-2deg", "1.5deg", "-1deg"];
+---
+
+<BaseLayout
+  title="メンバー"
+  description="ぼくらのサバイバル生活を運営する、おじパンミュージックの3兄弟（しょうき・強めのおじさん・パンっす）の紹介。"
+  current="MEMBERS"
+>
+  <PageHeader
+    en="MEMBERS"
+    ja="メンバー"
+    lead="ぼくらのサバイバル生活を運営している、おじパンミュージックの3兄弟です。"
+  />
+
+  <section class="bs-section bs-section--flush-top">
+    <div class="bs-container">
+      <ol class="rows">
+        {
+          members.map((m, i) => {
+            const c = MEMBER_COLORS[m.data.color];
+            return (
+              <li class="row" style={`--member: ${c.color}; --member-ink: ${c.ink}`}>
+                <div class="row__sticker">
+                  <MemberSticker
+                    name={m.data.name}
+                    kana={m.data.kana}
+                    role={m.data.role}
+                    image={m.data.image}
+                    color={c.color}
+                    colorInk={c.ink}
+                    tilt={tilts[i % 3]}
+                    size="lg"
+                    headingLevel="h2"
+                  />
+                </div>
+                <div class="row__card" style={`--bs-tilt: ${i % 2 ? "-1deg" : "1deg"}`}>
+                  <p class="row__profile">{m.data.profile}</p>
+                  <dl class="facts">
+                    {m.data.likes && (
+                      <div>
+                        <dt>得意</dt>
+                        <dd>{m.data.likes}</dd>
+                      </div>
+                    )}
+                    <div>
+                      <dt>ひとこと</dt>
+                      <dd>{m.data.quote ?? "（仮）本人のひとことが届いたら載せます。"}</dd>
+                    </div>
+                  </dl>
+                  <Button href={m.data.youtube} external>
+                    YouTubeチャンネル
+                  </Button>
+                </div>
+              </li>
+            );
+          })
+        }
+      </ol>
+    </div>
+  </section>
+
+  <Divider shape="wave" from="var(--paper)" to="var(--brand-navy)" />
+  <section class="bs-section bs-section--navy bs-on-dark">
+    <div class="bs-container">
+      <SectionHeading en="JOIN" ja="3人と一緒に遊ぼう" tone="light" align="center" />
+      <JoinSteps />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-24);
+  }
+  .row {
+    display: grid;
+    gap: var(--space-8);
+    justify-items: center;
+    align-items: center;
+  }
+  .row__sticker {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+  .row__card {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    margin-right: 8px;
+    padding: var(--space-8) var(--space-6) var(--space-6);
+    background: var(--card);
+    border: var(--stroke) solid var(--ink);
+    border-radius: var(--radius-lg);
+    /* 上の帯はメンバー色（その人の情報にだけ使う） */
+    box-shadow:
+      inset 0 14px 0 var(--member),
+      var(--shadow-sticker);
+    transform: rotate(var(--bs-tilt));
+  }
+  .row__profile {
+    margin: 0 0 var(--space-6);
+    font-size: 16px;
+    line-height: 1.9;
+    word-break: auto-phrase;
+  }
+  .facts {
+    margin: 0 0 var(--space-6);
+    border-top: var(--stroke-hair) dashed var(--line-soft);
+  }
+  .facts div {
+    display: grid;
+    grid-template-columns: 5em 1fr;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+    border-bottom: var(--stroke-hair) dashed var(--line-soft);
+  }
+  .facts dt {
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    color: var(--ink-muted);
+    padding-top: 2px;
+  }
+  .facts dd {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.7;
+    word-break: auto-phrase;
+  }
+  @media (min-width: 768px) {
+    .row {
+      grid-template-columns: minmax(260px, 2fr) 3fr;
+      gap: var(--space-12);
+    }
+    .row:nth-child(even) {
+      grid-template-columns: 3fr minmax(260px, 2fr);
+    }
+    .row:nth-child(even) .row__sticker {
+      order: 2;
+    }
+    .row__card {
+      justify-self: stretch;
+      max-width: none;
+    }
+  }
+</style>

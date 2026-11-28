@@ -1,0 +1,248 @@
+---
+/**
+ * 参加方法。3ステップ（Discord → #サーバー情報 → 接続）、Java版／統合版の接続手順、ルール、FAQ。
+ * サーバーアドレスはどこにも書かない。
+ */
+import DiscordButton from "../components/DiscordButton.astro";
+import Divider from "../components/Divider.astro";
+import JoinSteps from "../components/JoinSteps.astro";
+import PageHeader from "../components/PageHeader.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import Tabs from "../components/Tabs.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getFeaturedWorld, getSettings } from "../lib/content";
+import { renderSimpleText } from "../lib/text";
+
+const settings = await getSettings();
+const channel = settings.discordInfoChannel;
+const world = await getFeaturedWorld();
+const version = world?.data.version;
+
+const java = [
+  "マインクラフト（Java版）を起動して「マルチプレイ」を選ぶ",
+  "「サーバーを追加」を押す",
+  `「サーバー名」に好きな名前（例：ぼくサバ）、「サーバーアドレス」に Discord の <code>${channel}</code> に書いてあるアドレスを入れる`,
+  "「完了」を押し、一覧に出たサーバーを選んで「サーバーに接続」",
+];
+const bedrock = [
+  "マインクラフト（統合版）を起動して「遊ぶ」を選ぶ",
+  "「サーバー」タブを開き、いちばん下の「サーバーを追加」を押す",
+  `「サーバー名」に好きな名前、「サーバーアドレス」と「ポート」に Discord の <code>${channel}</code> に書いてある値を入れる`,
+  "「保存」を押し、一覧に出たサーバーを選んで参加",
+];
+---
+
+<BaseLayout
+  title="参加方法"
+  description="ぼくらのサバイバル生活への参加方法。Discordに参加して、#サーバー情報でアドレスを確認したら、Java版・統合版のどちらでも遊べます。"
+  current="JOIN"
+>
+  <PageHeader
+    en="JOIN"
+    ja="参加方法"
+    lead="だれでも参加OK！ Discordに入って、サーバーのアドレスを確認したら、Java版でも統合版でも遊べます。"
+  />
+
+  <Divider shape="wave" from="var(--paper)" to="var(--brand-navy)" />
+  <section class="bs-section bs-section--navy bs-on-dark">
+    <div class="bs-container">
+      <SectionHeading en="3 STEPS" ja="3ステップで参加" tone="light" />
+      <JoinSteps headingLevel="h3" />
+    </div>
+  </section>
+  <Divider shape="wave" from="var(--brand-navy)" to="var(--paper)" />
+
+  <section class="bs-section" id="connect">
+    <div class="bs-container">
+      <SectionHeading en="CONNECT" ja="接続のしかた" />
+      <p class="bs-lead">
+        アドレスは Discord の <code class="font-pixel">{channel}</code> で確認してね。{
+          version && `いまのワールドは Ver.${version} に対応しています。`
+        }
+      </p>
+      <Tabs
+        id="edition"
+        label="エディション"
+        tabs={[
+          { id: "java", label: "Java版（PC）" },
+          { id: "bedrock", label: "統合版（スマホ・PC・ゲーム機）" },
+        ]}
+      >
+        <section data-tab-panel="java" class="bs-card edition">
+          <h3 class="bs-tabs__title">Java版（PC）</h3>
+          <ol class="edition__steps">
+            {java.map((s) => <li set:html={s} />)}
+          </ol>
+        </section>
+        <section data-tab-panel="bedrock" class="bs-card edition">
+          <h3 class="bs-tabs__title">統合版（スマホ・PC・ゲーム機）</h3>
+          <ol class="edition__steps">
+            {bedrock.map((s) => <li set:html={s} />)}
+          </ol>
+          <p class="edition__note">
+            Switch・PlayStation・Xbox では、そのままでは「サーバーを追加」が出ないことがあります。つなぎ方がわからないときは
+            Discord で気軽に聞いてね。
+          </p>
+        </section>
+      </Tabs>
+    </div>
+  </section>
+
+  <Divider from="var(--paper)" to="var(--paper-deep)" />
+  <section class="bs-section bs-section--deep" id="rules">
+    <div class="bs-container two-col">
+      <div>
+        <SectionHeading en="RULES" ja="サーバールール" />
+        <div class="bs-card bs-prose rules" set:html={renderSimpleText(settings.rules)} />
+      </div>
+      <div>
+        <SectionHeading en="FAQ" ja="よくある質問" />
+        <div class="faq">
+          {
+            settings.faq.map((f) => (
+              <details class="faq__item">
+                <summary class="faq__q">{f.q}</summary>
+                <div class="faq__a bs-prose" set:html={renderSimpleText(f.a)} />
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+  <Divider from="var(--paper-deep)" to="var(--paper)" />
+
+  <section class="bs-section">
+    <div class="bs-container cta">
+      <p class="cta__text">準備ができたら、まずは Discord へ！</p>
+      <DiscordButton size="lg" />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .edition {
+    max-width: 760px;
+  }
+  .edition__steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .edition__steps li {
+    position: relative;
+    padding-left: 48px;
+    min-height: 36px;
+    line-height: 1.8;
+    counter-increment: step;
+    word-break: auto-phrase;
+  }
+  .edition__steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: 18px;
+    background: var(--brand-gold);
+    border: var(--stroke) solid var(--ink);
+    border-radius: var(--radius-sm);
+  }
+  .edition__steps :global(code) {
+    font-family: var(--font-pixel);
+    padding: 1px 6px;
+    background: var(--paper-deep);
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .edition__note {
+    margin: var(--space-6) 0 0;
+    padding-top: var(--space-4);
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--ink-muted);
+    border-top: var(--stroke-hair) dashed var(--line-soft);
+  }
+  .two-col {
+    display: grid;
+    gap: var(--space-16) var(--space-12);
+  }
+  .rules :global(ul) {
+    margin: 0;
+  }
+  .faq {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: 0 8px 8px 0;
+  }
+  .faq__item {
+    background: var(--card);
+    border: var(--stroke) solid var(--ink);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sticker-sm);
+  }
+  .faq__q {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 44px;
+    padding: var(--space-4) var(--space-6);
+    font-weight: 700;
+    line-height: 1.6;
+    cursor: pointer;
+    list-style: none;
+    border-radius: var(--radius-lg);
+  }
+  .faq__q::-webkit-details-marker {
+    display: none;
+  }
+  .faq__q::before {
+    content: "Q";
+    flex: 0 0 auto;
+    font-family: var(--font-display);
+    color: var(--brand-red);
+  }
+  .faq__q::after {
+    content: "+";
+    margin-left: auto;
+    font-family: var(--font-display);
+    font-size: 20px;
+    transition: transform 0.2s;
+  }
+  .faq__item[open] .faq__q::after {
+    transform: rotate(45deg);
+  }
+  .faq__a {
+    padding: 0 var(--space-6) var(--space-6);
+    font-size: 15px;
+  }
+  .cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-6);
+    text-align: center;
+  }
+  .cta__text {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(22px, 3.4vw, 32px);
+    line-height: 1.4;
+    word-break: auto-phrase;
+    text-wrap: balance;
+  }
+  @media (min-width: 1024px) {
+    .two-col {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

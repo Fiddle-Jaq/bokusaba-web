@@ -1,0 +1,96 @@
+---
+import { Image } from "astro:assets";
+import { render } from "astro:content";
+/** お知らせの本文。 */
+import type { GetStaticPaths } from "astro";
+import Badge from "../../components/Badge.astro";
+import Button from "../../components/Button.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getNewsSorted, type NewsEntry } from "../../lib/content";
+import { fmtDate } from "../../lib/status";
+
+export const getStaticPaths = (async () => {
+  const news = await getNewsSorted();
+  return news.map((item) => ({ params: { slug: item.id }, props: { item } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  item: NewsEntry;
+}
+
+const { item } = Astro.props;
+const d = item.data;
+const { Content } = await render(item);
+---
+
+<BaseLayout title={d.title} description={`${fmtDate(d.date)} の${d.category}：${d.title}`} current="NEWS">
+  <PageHeader en="NEWS" ja="お知らせ" />
+  <section class="bs-section bs-section--flush-top">
+    <article class="bs-container post">
+      <div class="post__meta">
+        <time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time>
+        <Badge tone="category" size="sm">{d.category}</Badge>
+        {d.pinned && <span class="post__pin">ピン留め</span>}
+      </div>
+      <h1 class="post__title">{d.title}</h1>
+      {
+        d.cover && (
+          <Image
+            class="post__cover"
+            src={d.cover}
+            alt=""
+            widths={[480, 960]}
+            sizes="(min-width: 800px) 760px, 92vw"
+          />
+        )
+      }
+      <div class="bs-card bs-prose post__body">
+        <Content />
+      </div>
+      <div class="post__back">
+        <Button href="/news/">お知らせ一覧にもどる</Button>
+      </div>
+    </article>
+  </section>
+</BaseLayout>
+
+<style>
+  .post > * {
+    max-width: 800px;
+  }
+  .post__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+  .post__pin {
+    font-family: var(--font-pixel);
+    font-size: 12px;
+    color: var(--brand-red);
+  }
+  .post__title {
+    margin: 0 0 var(--space-8);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(24px, 4vw, 36px);
+    line-height: 1.4;
+  }
+  .post :global(.post__cover) {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: var(--space-8);
+    border: var(--stroke) solid var(--ink);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sticker);
+  }
+  .post__back {
+    margin-top: var(--space-12);
+  }
+</style>

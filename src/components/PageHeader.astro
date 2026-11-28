@@ -1,0 +1,47 @@
+---
+/** 下層ページの頭。英語の大見出し（h1）＋日本語の札と、短い導入文。 */
+import SectionHeading from "./SectionHeading.astro";
+
+interface Props {
+  en: string;
+  ja: string;
+  lead?: string;
+}
+
+const { en, ja, lead } = Astro.props;
+---
+
+<header class="bs-page-head">
+  <div class="bs-container">
+    <SectionHeading en={en} ja={ja} as="h1" class="bs-page-head__heading" />
+    {lead && <p class="bs-page-head__lead">{lead}</p>}
+    <slot />
+  </div>
+</header>
+
+<style is:global>
+  @layer components {
+    .bs-page-head {
+      padding: var(--space-12) var(--space-4) var(--space-12);
+      background: var(--paper);
+      overflow-x: clip;
+    }
+    .bs-page-head .bs-page-head__heading {
+      margin-bottom: var(--space-6);
+    }
+    .bs-page-head__lead {
+      margin: 0;
+      max-width: 36em;
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1.9;
+      word-break: auto-phrase;
+      text-wrap: pretty;
+    }
+    @media (min-width: 640px) {
+      .bs-page-head {
+        padding: var(--space-16) var(--space-8) var(--space-12);
+      }
+    }
+  }
+</style>

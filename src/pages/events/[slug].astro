@@ -1,0 +1,209 @@
+---
+import { getEntry, render } from "astro:content";
+/** イベント詳細。日付を大きく、日時・場所・対象ワールド・本文。 */
+import type { GetStaticPaths } from "astro";
+import Badge from "../../components/Badge.astro";
+import Button from "../../components/Button.astro";
+import DiscordButton from "../../components/DiscordButton.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { type EventEntry, eventStatus, getEventsSorted, worldHref } from "../../lib/content";
+import { EVENT_LABEL, fmtShort, fmtTime, jstParts, type Status, toDate } from "../../lib/status";
+
+export const getStaticPaths = (async () => {
+  const events = await getEventsSorted();
+  return events.map((event) => ({ params: { slug: event.id }, props: { event } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  event: EventEntry;
+}
+
+const { event } = Astro.props;
+const d = event.data;
+const { Content } = await render(event);
+const world = d.world ? await getEntry(d.world) : undefined;
+const status = eventStatus(event);
+const statuses: Status[] = ["open", "soon", "ended"];
+const day = jstParts(d.startAt);
+const end = d.endAt ?? d.startAt;
+const sameDay = fmtShort(d.startAt) === fmtShort(end);
+const when = d.endAt
+  ? sameDay
+    ? `${fmtShort(d.startAt)} ${fmtTime(d.startAt)}〜${fmtTime(end)}`
+    : `${fmtShort(d.startAt)} ${fmtTime(d.startAt)} 〜 ${fmtShort(end)} ${fmtTime(end)}`
+  : `${fmtShort(d.startAt)} ${fmtTime(d.startAt)}〜`;
+---
+
+<BaseLayout title={d.title} description={`${when}（日本時間）${d.place ? ` ／ ${d.place}` : ""}`} current="EVENTS">
+  <PageHeader en="EVENTS" ja="イベント" />
+  <section class="bs-section bs-section--flush-top">
+    <div
+      class="bs-container detail"
+      data-status-root
+      data-start={toDate(d.startAt).toISOString()}
+      data-end={toDate(end).toISOString()}
+    >
+      <div class="date" aria-hidden="true">
+        <span class="date__year">{day.year}</span>
+        <span class="date__month">{day.month}月</span>
+        <span class="date__day">{day.day}</span>
+        <span class="date__dow">{day.dow}曜</span>
+      </div>
+      <div class="detail__main">
+        <div class="detail__badges">
+          {
+            statuses.map((s) => (
+              <span data-when={s} hidden={s !== status}>
+                <Badge tone={s}>{EVENT_LABEL[s]}</Badge>
+              </span>
+            ))
+          }
+        </div>
+        <h1 class="detail__title">{d.title}</h1>
+        <dl class="detail__meta">
+          <div>
+            <dt>日時</dt>
+            <dd>{when}（日本時間）</dd>
+          </div>
+          {
+            d.place && (
+              <div>
+                <dt>場所</dt>
+                <dd>{d.place}</dd>
+              </div>
+            )
+          }
+          {
+            world && (
+              <div>
+                <dt>ワールド</dt>
+                <dd>
+                  <a href={worldHref(world)}>{world.data.title}</a>
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+        <div class="bs-prose">
+          <Content />
+        </div>
+        <div class="detail__cta" data-when="open soon" hidden={status === "ended"}>
+          <p>参加するには、まず Discord に入ってね。</p>
+          <DiscordButton />
+        </div>
+        <div class="detail__back">
+          <Button href="/events/">イベント一覧にもどる</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .detail {
+    display: grid;
+    gap: var(--space-8);
+    align-items: start;
+  }
+  .date {
+    justify-self: start;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 132px;
+    padding: var(--space-3) 0 var(--space-4);
+    font-family: var(--font-display);
+    background: var(--brand-gold);
+    border: var(--stroke-bold) solid var(--ink);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sticker);
+    transform: rotate(var(--tilt-left));
+  }
+  .date__year {
+    font-family: var(--font-pixel);
+    font-size: 12px;
+  }
+  .date__month {
+    font-size: 20px;
+    line-height: 1.2;
+  }
+  .date__day {
+    font-size: 64px;
+    line-height: 1;
+  }
+  .date__dow {
+    font-family: var(--font-pixel);
+    font-size: 14px;
+    margin-top: 4px;
+  }
+  .detail__badges {
+    margin-bottom: var(--space-3);
+  }
+  .detail__badges > [hidden] {
+    display: none;
+  }
+  .detail__title {
+    margin: 0 0 var(--space-6);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(26px, 4.4vw, 40px);
+    line-height: 1.35;
+  }
+  .detail__meta {
+    margin: 0 0 var(--space-8);
+    max-width: 40em;
+    padding: var(--space-4) var(--space-6);
+    background: var(--card);
+    border: var(--stroke) solid var(--ink);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sticker-sm);
+  }
+  .detail__meta div {
+    display: grid;
+    grid-template-columns: 5em 1fr;
+    gap: var(--space-4);
+    padding: var(--space-2) 0;
+  }
+  .detail__meta div + div {
+    border-top: var(--stroke-hair) dashed var(--line-soft);
+  }
+  .detail__meta dt {
+    font-family: var(--font-pixel);
+    font-size: 14px;
+    color: var(--ink-muted);
+    padding-top: 3px;
+  }
+  .detail__meta dd {
+    margin: 0;
+    font-weight: 700;
+    line-height: 1.7;
+  }
+  .detail__meta a {
+    color: var(--brand-blue);
+    text-underline-offset: 3px;
+  }
+  .detail__cta {
+    margin-top: var(--space-12);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+  .detail__cta[hidden] {
+    display: none;
+  }
+  .detail__cta p {
+    margin: 0;
+    font-weight: 700;
+  }
+  .detail__back {
+    margin-top: var(--space-12);
+  }
+  @media (min-width: 640px) {
+    .detail {
+      grid-template-columns: 160px 1fr;
+      gap: var(--space-12);
+    }
+  }
+</style>

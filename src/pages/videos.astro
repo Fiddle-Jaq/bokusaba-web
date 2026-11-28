@@ -1,0 +1,187 @@
+---
+/** 動画・配信。配信予定と配信中（StreamSchedule）、4チャンネルの新着動画、各チャンネルへのボタン。 */
+import { Image } from "astro:assets";
+import ojipanLogo from "../assets/logos/ojipan-logo.webp";
+import Button from "../components/Button.astro";
+import Divider from "../components/Divider.astro";
+import PageHeader from "../components/PageHeader.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import StreamSchedule from "../components/StreamSchedule.astro";
+import VideoCard from "../components/VideoCard.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getMembersSorted, MEMBER_COLORS } from "../lib/content";
+import { getStreamChannels, getStreamItems } from "../lib/streams";
+import { getLatestVideos } from "../lib/youtube";
+
+const channels = await getStreamChannels();
+const streams = await getStreamItems();
+const latest = await getLatestVideos(
+  channels.map((c) => c.id),
+  9,
+);
+const members = await getMembersSorted();
+const liveUrl = import.meta.env.PUBLIC_LIVE_URL ?? "";
+
+const channelRows = [
+  {
+    name: "おじパンミュージック",
+    note: "3兄弟の公式チャンネル",
+    href: "https://youtube.com/@oji-pan-music",
+    image: ojipanLogo,
+    color: "var(--ink)",
+  },
+  ...members.map((m) => ({
+    name: m.data.name,
+    note: m.data.role,
+    href: m.data.youtube,
+    image: m.data.image,
+    color: MEMBER_COLORS[m.data.color].color,
+  })),
+];
+---
+
+<BaseLayout
+  title="動画・配信"
+  description="おじパンミュージックとメンバーの配信予定・配信中の枠と、YouTubeの新着動画。"
+  current="VIDEOS"
+>
+  <PageHeader
+    en="VIDEOS"
+    ja="動画・配信"
+    lead="メンバーの配信予定と、YouTube の新着動画です。配信中の枠があると、いちばん上に出ます。"
+  />
+
+  <section class="bs-section bs-section--flush-top" aria-labelledby="live-heading">
+    <div class="bs-container">
+      <h2 class="bs-subheading" id="live-heading">配信予定・配信中</h2>
+      <StreamSchedule items={streams} liveUrl={liveUrl} channels={channels} />
+    </div>
+  </section>
+
+  <Divider from="var(--paper)" to="var(--paper-deep)" />
+  <section class="bs-section bs-section--deep">
+    <div class="bs-container">
+      <SectionHeading en="NEW VIDEOS" ja="新着動画" />
+      {
+        latest.length > 0 ? (
+          <div class="bs-grid videos">
+            {latest.map((v) => (
+              <VideoCard
+                title={v.title}
+                thumbnail={v.thumbnail}
+                date={v.published}
+                channel={v.channelTitle}
+                href={v.url}
+              />
+            ))}
+          </div>
+        ) : (
+          <p class="bs-empty">新着動画を読み込めませんでした。下のチャンネルから見てね。</p>
+        )
+      }
+    </div>
+  </section>
+  <Divider from="var(--paper-deep)" to="var(--paper)" />
+
+  <section class="bs-section">
+    <div class="bs-container">
+      <SectionHeading en="CHANNELS" ja="チャンネル" />
+      <ul class="channels">
+        {
+          channelRows.map((c) => (
+            <li class="channel" style={`--member: ${c.color}`}>
+              <div class="channel__avatar">
+                <Image src={c.image} alt="" width={80} height={80} densities={[1, 2]} />
+              </div>
+              <div class="channel__body">
+                <h3 class="channel__name">{c.name}</h3>
+                <p class="channel__note">{c.note}</p>
+              </div>
+              <Button href={c.href} external class="channel__btn">
+                YouTubeで見る
+              </Button>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .videos {
+    justify-items: start;
+  }
+  .channels {
+    list-style: none;
+    margin: 0;
+    padding: 0 8px 8px 0;
+    display: grid;
+    gap: var(--space-6) var(--space-8);
+  }
+  .channel {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-4);
+    background: var(--card);
+    border: var(--stroke) solid var(--ink);
+    border-left: 12px solid var(--member);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sticker-sm);
+  }
+  .channel__avatar {
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: var(--paper-deep);
+    border: var(--stroke) solid var(--ink);
+    border-radius: 50%;
+  }
+  .channel__avatar :global(img) {
+    width: 112%;
+    height: 112%;
+    max-width: none;
+    object-fit: contain;
+  }
+  .channel__body {
+    min-width: 0;
+  }
+  .channel__name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 19px;
+    line-height: 1.4;
+    word-break: auto-phrase;
+  }
+  .channel__note {
+    margin: 2px 0 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+  .channel :global(.channel__btn) {
+    grid-column: 1 / -1;
+    min-height: 44px;
+    font-size: 14px;
+  }
+  @media (min-width: 640px) {
+    .channels {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 1024px) {
+    .channel {
+      grid-template-columns: auto 1fr auto;
+    }
+    .channel :global(.channel__btn) {
+      grid-column: auto;
+    }
+  }
+</style>

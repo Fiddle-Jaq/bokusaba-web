@@ -1,0 +1,95 @@
+---
+/** ワールド記録。公開中 → もうすぐ → 終了（新しい順）。終わったワールドもロゴは色のまま、歴代ロゴのギャラリーとして見せる。 */
+import Divider from "../../components/Divider.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import WorldCard from "../../components/WorldCard.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getWorldsSorted, tiltAt, worldHref, worldStatus } from "../../lib/content";
+
+const worlds = await getWorldsSorted();
+const current = worlds.filter((w) => worldStatus(w) !== "ended");
+const archive = worlds.filter((w) => worldStatus(w) === "ended");
+---
+
+<BaseLayout
+  title="ワールド記録"
+  description="ぼくらのサバイバル生活で公開したワールドの記録。いま遊べるワールド、これから始まるワールド、これまでのワールドのロゴと期間をまとめています。"
+  current="WORLDS"
+>
+  <PageHeader
+    en="WORLDS"
+    ja="ワールド記録"
+    lead="いま遊べるワールドと、これまでに公開したワールドの記録です。ワールドごとにロゴが変わるので、歴代のロゴも見てみてね。"
+  />
+
+  <section class="bs-section bs-section--flush-top" aria-labelledby="now-heading">
+    <div class="bs-container">
+      <h2 class="bs-subheading" id="now-heading">いま遊べる・もうすぐ始まる</h2>
+      {
+        current.length > 0 ? (
+          <ul class="bs-grid world-grid">
+            {current.map((w, i) => (
+              <li>
+                <WorldCard
+                  name={w.data.title}
+                  label={w.data.label}
+                  start={w.data.startDate}
+                  end={w.data.endDate}
+                  logo={w.data.logo}
+                  accent={w.data.accent}
+                  tilt={tiltAt(i)}
+                  href={worldHref(w)}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="bs-empty">次のワールドを準備中！ 公開日は Discord でいちばん早くお知らせします。</p>
+        )
+      }
+    </div>
+  </section>
+
+  <Divider from="var(--paper)" to="var(--paper-deep)" />
+  <section class="bs-section bs-section--deep">
+    <div class="bs-container">
+      <SectionHeading en="ARCHIVE" ja="これまでのワールド" />
+      {
+        archive.length > 0 ? (
+          <ul class="bs-grid world-grid">
+            {archive.map((w, i) => (
+              <li>
+                <WorldCard
+                  name={w.data.title}
+                  label={w.data.label}
+                  start={w.data.startDate}
+                  end={w.data.endDate}
+                  logo={w.data.logo}
+                  accent={w.data.accent}
+                  tilt={tiltAt(i + 1)}
+                  href={worldHref(w)}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="bs-empty">まだ記録はありません。</p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .world-grid {
+    list-style: none;
+    margin: 0;
+    row-gap: var(--space-12);
+  }
+  .world-grid > li {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+</style>

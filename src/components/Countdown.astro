@@ -16,8 +16,10 @@ const days = daysUntil(to, now);
 
 <p class="bs-countdown" data-countdown-to={toDate(to).toISOString()}>
   <span class="bs-countdown__label">{label}</span>
-  <span class="bs-countdown__num" data-countdown-num>{days}</span>
-  <span class="bs-countdown__unit">日</span>
+  <span class="bs-countdown__value"
+    ><span class="bs-countdown__num" data-countdown-num>{days}</span>
+    <span class="bs-countdown__unit">日</span></span
+  >
 </p>
 
 <style is:global>
@@ -33,6 +35,12 @@ const days = daysUntil(to, now);
     }
     .bs-countdown__label {
       font-size: 18px;
+    }
+    .bs-countdown__value {
+      display: inline-flex;
+      align-items: baseline;
+      gap: inherit;
+      white-space: nowrap;
     }
     .bs-countdown__num {
       font-size: clamp(40px, 6vw, 56px);
