@@ -6,14 +6,16 @@ interface Props {
   en: string;
   ja: string;
   lead?: string;
+  /** 詳細ページでは本文側に h1 があるので "p" にする */
+  as?: "h1" | "p";
 }
 
-const { en, ja, lead } = Astro.props;
+const { en, ja, lead, as = "h1" } = Astro.props;
 ---
 
 <header class="bs-page-head">
   <div class="bs-container">
-    <SectionHeading en={en} ja={ja} as="h1" class="bs-page-head__heading" />
+    <SectionHeading en={en} ja={ja} as={as} class="bs-page-head__heading" />
     {lead && <p class="bs-page-head__lead">{lead}</p>}
     <slot />
   </div>

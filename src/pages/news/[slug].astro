@@ -25,7 +25,7 @@ const { Content } = await render(item);
 ---
 
 <BaseLayout title={d.title} description={`${fmtDate(d.date)} の${d.category}：${d.title}`} current="NEWS">
-  <PageHeader en="NEWS" ja="お知らせ" />
+  <PageHeader en="NEWS" ja="お知らせ" as="p" />
   <section class="bs-section bs-section--flush-top">
     <article class="bs-container post">
       <div class="post__meta">

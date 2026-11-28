@@ -87,7 +87,7 @@ const liveUrl = import.meta.env.PUBLIC_LIVE_URL ?? "";
     <div class="bs-container">
       {
         featured ? (
-          <NowOpenPanel world={toPanelWorld(featured)} />
+          <NowOpenPanel world={toPanelWorld(featured)} headingLevel="h2" />
         ) : (
           <div class="bs-empty">
             <p class="m-0 mb-4 font-display text-[22px] leading-snug">次のワールドを準備中！</p>

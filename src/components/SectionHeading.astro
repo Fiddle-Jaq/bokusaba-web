@@ -8,7 +8,8 @@ interface Props {
   ja: string;
   align?: "start" | "center";
   tone?: "ink" | "light";
-  as?: "h1" | "h2" | "h3";
+  /** 見出しにしないとき（詳細ページの上の飾りの見出しなど）は "p" */
+  as?: "h1" | "h2" | "h3" | "p";
   class?: string;
 }
 
