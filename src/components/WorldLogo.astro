@@ -1,0 +1,79 @@
+---
+import { Image } from "astro:assets";
+/**
+ * ワールドのロゴ。NowOpenPanel・WorldCard・ワールド詳細の帯で使う。
+ * accent が濃い色（ネオン風ロゴ）のときはベタ影を外す（親に .is-dark を付ける側の責任）。
+ * ロゴがまだない（公開前など）ときは「ロゴ準備中」の絵を出す。
+ */
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  logo?: ImageMetadata | string;
+  alt: string;
+  class?: string;
+  widths?: number[];
+  sizes?: string;
+  loading?: "eager" | "lazy";
+}
+
+const {
+  logo,
+  alt,
+  class: klass,
+  widths = [320, 640],
+  sizes = "320px",
+  loading = "lazy",
+} = Astro.props;
+---
+
+{
+  logo === undefined ? (
+    <div class="bs-logo-soon" role="img" aria-label={`${alt}（準備中）`}>
+      <span class="bs-logo-soon__mark" aria-hidden="true">
+        ?
+      </span>
+      <span class="bs-logo-soon__text" aria-hidden="true">
+        ロゴは公開日までおたのしみ
+      </span>
+    </div>
+  ) : typeof logo === "string" ? (
+    <img class={klass} src={logo} alt={alt} loading={loading} />
+  ) : (
+    <Image class={klass} src={logo} alt={alt} widths={widths} sizes={sizes} loading={loading} />
+  )
+}
+
+<style is:global>
+  @layer components {
+    .bs-logo-soon {
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: var(--space-2);
+      width: 72%;
+      max-width: 320px;
+      aspect-ratio: 1;
+      padding: var(--space-4);
+      box-sizing: border-box;
+      text-align: center;
+      background: var(--card);
+      border: var(--stroke) dashed var(--ink);
+      border-radius: var(--radius-lg);
+      transform: rotate(var(--tilt-right));
+    }
+    .bs-logo-soon__mark {
+      font-family: var(--font-display);
+      font-size: clamp(56px, 14cqi, 112px);
+      line-height: 1;
+      color: var(--ink);
+      text-shadow: 4px 4px 0 var(--brand-gold);
+    }
+    .bs-logo-soon__text {
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      line-height: 1.5;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+  }
+</style>

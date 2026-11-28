@@ -1,0 +1,232 @@
+---
+import { getImage } from "astro:assets";
+/**
+ * メンバーの配信予定と配信中。配信中の行を一番上に、その下は開始が早い順。
+ * ビルド時は手動の告知（streams）を出し、表示時に配信 Worker の JSON（PUBLIC_LIVE_URL）があれば入れ替える。
+ */
+import type { ImageMetadata } from "astro";
+import { type DateLike, fmtShort, fmtTime, toDate } from "../lib/status";
+import Badge from "./Badge.astro";
+import Button from "./Button.astro";
+
+export interface StreamItem {
+  member: string;
+  color: string;
+  avatar: string | ImageMetadata;
+  platform: string;
+  title: string;
+  startAt: DateLike;
+  status: "live" | "upcoming";
+  href?: string;
+}
+
+interface Props {
+  items: StreamItem[];
+  /** 配信 Worker の JSON の URL。空なら items だけを出す */
+  liveUrl?: string;
+  /** JSON のチャンネルIDから、メンバーの名前・色・アイコンを引くための表 */
+  channels?: {
+    id: string;
+    member: string;
+    color: string;
+    avatar: string | ImageMetadata;
+    href: string;
+  }[];
+  /** 配信がないときの文 */
+  empty?: string;
+}
+
+const {
+  items,
+  liveUrl = "",
+  channels = [],
+  empty = "いまは配信の予定がありません。新しい枠ができたらここに出ます。",
+} = Astro.props;
+
+const src = async (a: string | ImageMetadata) =>
+  typeof a === "string" ? a : (await getImage({ src: a, width: 144, height: 144 })).src;
+
+const sorted = [...items].sort((a, b) => {
+  if (a.status !== b.status) return a.status === "live" ? -1 : 1;
+  return toDate(a.startAt).getTime() - toDate(b.startAt).getTime();
+});
+const rows = await Promise.all(sorted.map(async (s) => ({ ...s, avatarSrc: await src(s.avatar) })));
+const channelTable = await Promise.all(
+  channels.map(async (c) => ({ ...c, avatar: await src(c.avatar) })),
+);
+---
+
+<div class="bs-streams-wrap" data-streams data-live-url={liveUrl}>
+  <ul class="bs-streams" data-streams-list hidden={rows.length === 0}>
+    {
+      rows.map((s) => {
+        const live = s.status === "live";
+        return (
+          <li
+            class:list={["bs-stream", live && "bs-stream--live"]}
+            style={`--member: ${s.color}`}
+            data-status={s.status}
+            data-start={toDate(s.startAt).toISOString()}
+          >
+            <div class="bs-stream__avatar">
+              <img src={s.avatarSrc} alt="" width="72" height="72" loading="lazy" />
+            </div>
+            <div class="bs-stream__body">
+              <div class="bs-stream__who">
+                <Badge tone={live ? "live" : "soon"} size="sm">
+                  {live ? "LIVE 配信中" : "配信予定"}
+                </Badge>
+                {s.member}
+                <span class="bs-stream__platform">{`・${s.platform}`}</span>
+              </div>
+              <p class="bs-stream__title">{s.title}</p>
+              <p class="bs-stream__time">
+                {live
+                  ? `${fmtTime(s.startAt)} から配信中`
+                  : `${fmtShort(s.startAt)} ${fmtTime(s.startAt)}〜`}
+              </p>
+            </div>
+            <div class="bs-stream__action">
+              <Button variant={live ? "primary" : "secondary"} href={s.href ?? "#"} external block>
+                {live ? "配信を見る" : "チャンネルへ"}
+              </Button>
+            </div>
+          </li>
+        );
+      })
+    }
+  </ul>
+  <p class="bs-streams__empty" data-streams-empty hidden={rows.length > 0}>{empty}</p>
+  <script type="application/json" data-streams-channels set:html={JSON.stringify(channelTable)} />
+  <template data-streams-row>
+    <li class="bs-stream">
+      <div class="bs-stream__avatar"><img alt="" width="72" height="72" /></div>
+      <div class="bs-stream__body">
+        <div class="bs-stream__who">
+          <span class="bs-badge bs-badge--sm"><span class="bs-badge__text"></span></span><span
+            data-member></span><span class="bs-stream__platform">・YouTube</span>
+        </div>
+        <p class="bs-stream__title"></p>
+        <p class="bs-stream__time"></p>
+      </div>
+      <div class="bs-stream__action">
+        <a class="bs-btn bs-btn--block" target="_blank" rel="noopener"
+          ><span></span><span class="bs-btn__arrow" aria-hidden="true">→</span></a
+        >
+      </div>
+    </li>
+  </template>
+</div>
+
+<script>
+  import { mountStreams } from "../lib/live-client";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-streams]")) {
+    void mountStreams(root);
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .bs-streams {
+      list-style: none;
+      margin: 0;
+      padding: 0 8px 8px 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      max-width: 728px;
+    }
+    .bs-streams[hidden],
+    .bs-streams__empty[hidden] {
+      display: none;
+    }
+    .bs-stream {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: var(--space-2) var(--space-4);
+      align-items: center;
+      padding: var(--space-4);
+      background: var(--card);
+      border: var(--stroke) solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sticker);
+    }
+    .bs-stream--live {
+      background: var(--paper);
+      box-shadow: 5px 5px 0 var(--brand-red);
+      border-color: var(--brand-red);
+    }
+    .bs-stream__avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--paper-deep);
+      border: var(--stroke-bold) solid var(--member, var(--ink));
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+    }
+    .bs-stream__avatar img {
+      width: 118%;
+      height: 118%;
+      max-width: none;
+      object-fit: contain;
+    }
+    .bs-stream__body {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .bs-stream__who {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .bs-stream__platform {
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+    .bs-stream__title {
+      margin: 0;
+      font-weight: 700;
+      line-height: 1.6;
+      word-break: auto-phrase;
+    }
+    .bs-stream__time {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+    .bs-stream__action {
+      grid-column: 1 / -1;
+    }
+    .bs-streams__empty {
+      margin: 0;
+      max-width: 728px;
+      padding: var(--space-4) var(--space-6);
+      font-weight: 500;
+      background: var(--card);
+      border: var(--stroke) dashed var(--ink);
+      border-radius: var(--radius-lg);
+    }
+    @media (min-width: 640px) {
+      .bs-stream {
+        grid-template-columns: 72px 1fr auto;
+      }
+      .bs-stream__avatar {
+        width: 72px;
+        height: 72px;
+      }
+      .bs-stream__action {
+        grid-column: auto;
+      }
+    }
+  }
+</style>

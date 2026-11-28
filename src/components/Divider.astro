@@ -1,0 +1,45 @@
+---
+/**
+ * セクションの境目。基本はマイクラの地形のようなブロック状のギザギザ、夜（brand-navy）に入るときだけ波形。
+ * 同じ色どうしの境目には入れない。
+ */
+interface Props {
+  shape?: "blocks" | "wave";
+  /** 上のセクションの色（例 var(--paper)） */
+  from?: string;
+  /** 下のセクションの色 */
+  to?: string;
+}
+
+const { shape = "blocks", from, to } = Astro.props;
+const path =
+  shape === "wave"
+    ? "M0 24 L0 12 Q 15 0 30 12 T 60 12 T 90 12 T 120 12 L120 24 Z"
+    : "M0 24 L0 12 L10 12 L10 4 L20 4 L20 12 L30 12 L30 0 L40 0 L40 8 L50 8 L50 16 L60 16 L60 6 L70 6 L70 12 L80 12 L80 2 L90 2 L90 10 L100 10 L100 16 L110 16 L110 8 L120 8 L120 24 Z";
+const style = [from && `--bs-divider-from: ${from}`, to && `--bs-divider-to: ${to}`]
+  .filter(Boolean)
+  .join("; ");
+---
+
+<div class="bs-divider" style={style || undefined} aria-hidden="true">
+  <svg viewBox="0 0 120 24" preserveAspectRatio="none" focusable="false">
+    <path d={path} fill="currentColor"></path>
+  </svg>
+</div>
+
+<style is:global>
+  @layer components {
+    .bs-divider {
+      display: block;
+      width: 100%;
+      height: 24px;
+      color: var(--bs-divider-to, var(--paper-deep));
+      background: var(--bs-divider-from, var(--paper));
+    }
+    .bs-divider svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+</style>

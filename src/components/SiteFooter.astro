@@ -1,0 +1,120 @@
+---
+/** 全ページ共通のフッター（brand-navy の夜）。SNS、メニュー、著作権、Minecraft の商標表記。 */
+import { getSettings } from "../lib/content";
+import { NAV_ITEMS } from "../lib/nav";
+
+const settings = await getSettings();
+const links: { label: string; href: string }[] = [
+  { label: "YouTube：おじパンミュージック", href: "https://youtube.com/@oji-pan-music" },
+  ...(settings.xUrl ? [{ label: "X", href: settings.xUrl }] : []),
+  ...(settings.discordInvite ? [{ label: "Discord", href: settings.discordInvite }] : []),
+];
+const year = new Date().getFullYear();
+---
+
+<footer class="bs-footer bs-on-dark">
+  <div class="bs-footer__inner">
+    <nav aria-label="フッターメニュー">
+      <ul class="bs-footer__nav">
+        {
+          NAV_ITEMS.map(([en, ja, href]) => (
+            <li>
+              <a href={href}>
+                <span class="bs-footer__en">{en}</span>
+                <span class="bs-footer__ja">{ja}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <ul class="bs-footer__sns">
+      {
+        links.map((l) => (
+          <li>
+            <a href={l.href} target="_blank" rel="noopener">
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="bs-footer__copy">© {year} おじパンミュージック</p>
+    <p class="bs-footer__note">
+      Minecraft は Mojang Studios の商標です。本サイトは Mojang / Microsoft とは無関係です。
+    </p>
+  </div>
+</footer>
+
+<style is:global>
+  @layer components {
+    .bs-footer {
+      background: var(--brand-navy);
+      color: var(--on-dark);
+      border-top: var(--stroke-hair) dashed var(--line-soft);
+      padding: var(--space-12) var(--space-4) var(--space-12);
+      text-align: center;
+    }
+    .bs-footer__inner {
+      max-width: var(--bp-lg);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-4);
+    }
+    .bs-footer a {
+      color: var(--on-dark);
+    }
+    .bs-footer__nav {
+      list-style: none;
+      margin: 0 0 var(--space-4);
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-2) var(--space-6);
+    }
+    .bs-footer__nav a {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 44px;
+      justify-content: center;
+      text-decoration: none;
+    }
+    .bs-footer__en {
+      font-family: var(--font-display);
+      font-size: 15px;
+      line-height: 1.2;
+    }
+    .bs-footer__ja {
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--brand-gold);
+    }
+    .bs-footer__sns {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-4);
+    }
+    .bs-footer__sns a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .bs-footer__copy,
+    .bs-footer__note {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+  }
+</style>

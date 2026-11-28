@@ -44,7 +44,8 @@ collections:
       - name: logo
         label: ワールドのロゴ
         widget: image
-        hint: 透過PNGかWebP、長辺1200px程度
+        required: false
+        hint: 透過PNGかWebP、長辺1200px程度。まだないときは空欄（「ロゴ準備中」の絵になります）
       - name: accent
         label: ロゴの背景色
         widget: color
@@ -160,6 +161,36 @@ collections:
       - {
           name: youtubeChannelId,
           label: YouTubeチャンネルID（UC から始まる）,
+          widget: string,
+          required: false,
+        }
+
+  - name: streams
+    label: 配信予定
+    label_singular: 配信予定
+    description: YouTube で配信枠を作る前に告知したいときだけ使います。枠を作ったあとは自動で表示されます。
+    folder: src/content/streams
+    create: true
+    extension: yaml
+    format: yaml
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    identifier_field: title
+    fields:
+      - name: member
+        label: メンバー
+        widget: relation
+        collection: members
+        value_field: "{{slug}}"
+        search_fields: [name]
+        display_fields: [name]
+      - { name: title, label: 配信タイトル, widget: string }
+      - name: startAt
+        label: 開始日時（日本時間）
+        widget: datetime
+        format: "YYYY-MM-DDTHH:mm:ss+09:00"
+      - {
+          name: url,
+          label: 配信ページのURL（任意。空ならメンバーのチャンネル）,
           widget: string,
           required: false,
         }

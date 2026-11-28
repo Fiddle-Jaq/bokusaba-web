@@ -1,0 +1,205 @@
+---
+import { Image } from "astro:assets";
+/**
+ * メンバー1人を、ステッカー風のキャラと名前・担当で紹介する。
+ * ホバー・フォーカス・タップでキャラが跳ねる（飾り）。文章は最初から全部見せる。
+ */
+import type { ImageMetadata } from "astro";
+import Button from "./Button.astro";
+import SpeechBubble from "./SpeechBubble.astro";
+
+interface Props {
+  name: string;
+  kana?: string;
+  role: string;
+  text?: string;
+  image: ImageMetadata | string;
+  youtube?: string;
+  /** メンバー色（例 var(--member-shoki)） */
+  color: string;
+  /** 担当の札の文字色（member-tsuyooji の上は var(--ink)、ほかは var(--on-dark)） */
+  colorInk?: string;
+  tilt?: string;
+  quote?: string;
+  bubble?: "sky" | "gold";
+  size?: "md" | "lg";
+  headingLevel?: "h2" | "h3";
+}
+
+const {
+  name,
+  kana,
+  role,
+  text,
+  image,
+  youtube,
+  color,
+  colorInk = "var(--on-dark)",
+  tilt = "0deg",
+  quote,
+  bubble,
+  size = "md",
+  headingLevel: Name = "h3",
+} = Astro.props;
+const alt = `${name}のキャラクター`;
+---
+
+<article
+  class:list={["bs-member", size === "lg" && "bs-member--lg"]}
+  style={`--member: ${color}; --member-ink: ${colorInk}; --bs-tilt: ${tilt}`}
+>
+  <div class="bs-member__art" data-bounce>
+    {
+      typeof image === "string" ? (
+        <img src={image} alt={alt} loading="lazy" />
+      ) : (
+        <Image src={image} alt={alt} widths={[240, 480]} sizes="240px" />
+      )
+    }
+  </div>
+  {
+    quote && (
+      <SpeechBubble tail="top" tone={bubble}>
+        {quote}
+      </SpeechBubble>
+    )
+  }
+  <Name class="bs-member__name">
+    {name}
+    {kana && <span class="bs-member__kana">{kana}</span>}
+  </Name>
+  <span class="bs-member__role">{role}</span>
+  {text && <p class="bs-member__text">{text}</p>}
+  <slot />
+  {
+    youtube && (
+      <Button variant="secondary" href={youtube} external>
+        YouTubeチャンネル
+      </Button>
+    )
+  }
+</article>
+
+<script>
+  /* タップ（ホバーのない端末）でもキャラを跳ねさせる。動きを減らす設定のときは何もしない */
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  for (const art of document.querySelectorAll<HTMLElement>("[data-bounce]")) {
+    art.addEventListener("pointerdown", () => {
+      if (reduce.matches) return;
+      art.classList.remove("is-bouncing");
+      void art.offsetWidth;
+      art.classList.add("is-bouncing");
+    });
+    art.addEventListener("animationend", () => art.classList.remove("is-bouncing"));
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .bs-member {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-4);
+      width: 100%;
+      max-width: 300px;
+      text-align: center;
+      color: var(--ink);
+    }
+    .bs-member__art {
+      position: relative;
+      width: 82%;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      transform: rotate(var(--bs-tilt, 0deg));
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bs-member:hover .bs-member__art,
+    .bs-member:focus-within .bs-member__art {
+      transform: rotate(0deg) translateY(-10px) scale(1.04);
+    }
+    .bs-member__art.is-bouncing {
+      animation: bs-member-bounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes bs-member-bounce {
+      40% {
+        transform: rotate(0deg) translateY(-14px) scale(1.05);
+      }
+    }
+    .bs-member__art::before {
+      content: "";
+      position: absolute;
+      inset: 8% 4%;
+      border-radius: 46% 54% 48% 52% / 52% 46% 54% 48%;
+      background: var(--member, var(--brand-gold));
+      border: var(--stroke) solid var(--ink);
+      box-shadow: var(--shadow-sticker);
+    }
+    .bs-member__art img {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(4px 4px 0 var(--ink));
+    }
+    .bs-member__name {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 24px;
+      line-height: 1.3;
+    }
+    .bs-member__kana {
+      display: block;
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+    .bs-member__role {
+      display: inline-block;
+      padding: 4px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.6;
+      border: 2.5px solid var(--ink);
+      border-radius: var(--radius-pill);
+      background: var(--member, var(--brand-gold));
+      color: var(--member-ink, var(--ink));
+    }
+    .bs-member__text {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.8;
+      text-align: left;
+    }
+    .bs-member .bs-btn {
+      margin-top: auto;
+      min-height: 44px;
+      padding: var(--space-2) var(--space-4);
+      font-size: 14px;
+    }
+    .bs-member--lg {
+      max-width: 360px;
+    }
+    .bs-member--lg .bs-member__name {
+      font-size: clamp(26px, 4vw, 32px);
+    }
+    .bs-member--lg .bs-member__text {
+      font-size: 15px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bs-member__art {
+        transition: none;
+      }
+      .bs-member:hover .bs-member__art,
+      .bs-member:focus-within .bs-member__art {
+        transform: rotate(var(--bs-tilt, 0deg));
+      }
+    }
+  }
+</style>

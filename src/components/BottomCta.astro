@@ -1,0 +1,38 @@
+---
+/** 639px 以下で画面下に固定する「Discordに参加する」ボタン。iPhone の下端（セーフエリア）の分だけ上げる。 */
+import DiscordButton from "./DiscordButton.astro";
+
+interface Props {
+  discordUrl?: string;
+}
+
+const { discordUrl } = Astro.props;
+---
+
+<div class="bs-bottom-cta">
+  <DiscordButton url={discordUrl} block />
+</div>
+
+<style is:global>
+  @layer components {
+    .bs-bottom-cta {
+      position: fixed;
+      left: var(--space-4);
+      right: var(--space-4);
+      bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+      z-index: var(--z-bottom-cta);
+    }
+    /* 固定ボタンの分だけページの下に余白を取る */
+    body:has(.bs-bottom-cta) {
+      padding-bottom: calc(48px + var(--space-6) + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 640px) {
+      .bs-bottom-cta {
+        display: none;
+      }
+      body:has(.bs-bottom-cta) {
+        padding-bottom: 0;
+      }
+    }
+  }
+</style>

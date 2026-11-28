@@ -20,7 +20,8 @@ const worlds = defineCollection({
       /** 空欄 = 無期限で公開 */
       endDate: z.coerce.date().nullish(),
       edition: z.enum(["java", "bedrock", "both"]),
-      logo: image(),
+      /** ワールドのロゴ。まだないとき（公開前など）は空欄で、「ロゴ準備中」の絵になる */
+      logo: image().optional(),
       /** ロゴの後ろに敷く色。NowOpenPanel・WorldCard の絵・ワールド詳細の帯だけで使う */
       accent: hexColor,
       /** ロゴの番号などの札（No.9 / BOKUSABA II No.3） */
@@ -79,6 +80,18 @@ const members = defineCollection({
     }),
 });
 
+/** 配信予定（任意）。YouTube で配信枠を作る前に告知したいときだけ使う */
+const streams = defineCollection({
+  loader: glob({ pattern: "**/*.yaml", base: "./src/content/streams" }),
+  schema: z.object({
+    member: reference("members"),
+    title: z.string(),
+    startAt: z.coerce.date(),
+    /** 配信ページかチャンネルの URL。空ならメンバーのチャンネル */
+    url: z.union([z.url(), z.literal("")]).optional(),
+  }),
+});
+
 /** サイト設定は1ファイル（src/content/settings.yaml）を1件のエントリ "site" として読む */
 const settings = defineCollection({
   loader: file("src/content/settings.yaml", {
@@ -95,4 +108,4 @@ const settings = defineCollection({
   }),
 });
 
-export const collections = { worlds, events, news, members, settings };
+export const collections = { worlds, events, news, members, streams, settings };

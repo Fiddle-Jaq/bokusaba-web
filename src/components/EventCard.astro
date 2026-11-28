@@ -1,0 +1,156 @@
+---
+/**
+ * イベント1件を、日付を大きく見せて表すカード。状態（開催中／開催予定／終了）は日時から決まり、表示時に出し直す。
+ */
+import {
+  type DateLike,
+  EVENT_LABEL,
+  fmtShort,
+  fmtTime,
+  getStatus,
+  jstParts,
+  type Status,
+  toDate,
+} from "../lib/status";
+import Badge from "./Badge.astro";
+
+interface Props {
+  title: string;
+  startAt: DateLike;
+  endAt?: DateLike | null;
+  /** ワールド名 */
+  world?: string;
+  status?: Status;
+  href?: string;
+  now?: DateLike;
+  headingLevel?: "h2" | "h3";
+}
+
+const {
+  title,
+  startAt,
+  endAt,
+  world,
+  status: fixed,
+  href = "#",
+  now,
+  headingLevel: Name = "h3",
+} = Astro.props;
+const end = endAt ?? startAt;
+const status = fixed ?? getStatus(startAt, end, now);
+const d = jstParts(startAt);
+const statuses: Status[] = ["open", "soon", "ended"];
+---
+
+<a
+  class="bs-event"
+  href={href}
+  data-status-root={fixed ? undefined : ""}
+  data-start={toDate(startAt).toISOString()}
+  data-end={toDate(end).toISOString()}
+>
+  <div class="bs-event__date" aria-hidden="true">
+    <span class="bs-event__month">{d.month}月</span>
+    <span class="bs-event__day">{d.day}</span>
+    <span class="bs-event__dow">{d.dow}曜</span>
+  </div>
+  <div class="bs-event__body">
+    <div class="bs-event__badges">
+      {
+        statuses.map((s) => (
+          <span data-when={s} hidden={s !== status}>
+            <Badge tone={s} size="sm">
+              {EVENT_LABEL[s]}
+            </Badge>
+          </span>
+        ))
+      }
+    </div>
+    <Name class="bs-event__title">{title}</Name>
+    <p class="bs-event__meta">
+      {`${fmtShort(startAt)} ${fmtTime(startAt)}〜${world ? ` ／ ${world}` : ""}`}
+    </p>
+  </div>
+</a>
+
+<style is:global>
+  @layer components {
+    .bs-event {
+      display: flex;
+      gap: var(--space-4);
+      align-items: stretch;
+      max-width: 560px;
+      padding: var(--space-4);
+      background: var(--card);
+      border: var(--stroke) solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sticker);
+      text-decoration: none;
+      color: var(--ink);
+      transition:
+        transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.2s;
+    }
+    .bs-event:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-sticker-lg);
+    }
+    .bs-event:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 4px;
+    }
+    .bs-event__date {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 84px;
+      padding: var(--space-2) 0;
+      background: var(--brand-gold);
+      border: var(--stroke) solid var(--ink);
+      border-radius: var(--radius-md);
+      font-family: var(--font-display);
+    }
+    .bs-event__month {
+      font-size: 14px;
+      line-height: 1.2;
+    }
+    .bs-event__day {
+      font-size: 36px;
+      line-height: 1;
+    }
+    .bs-event__dow {
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    .bs-event__body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      min-width: 0;
+    }
+    .bs-event__badges span[hidden] {
+      display: none;
+    }
+    .bs-event__title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 18px;
+      line-height: 1.45;
+      word-break: auto-phrase;
+      text-wrap: balance;
+    }
+    .bs-event__meta {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+    .bs-event[data-status="ended"] .bs-event__date {
+      background: var(--paper-deep);
+    }
+  }
+</style>

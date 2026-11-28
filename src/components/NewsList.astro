@@ -1,0 +1,121 @@
+---
+/**
+ * お知らせの一覧。1行が1件で、日付・カテゴリ・タイトルを並べる。スマホではタイトルが日付の下に回る。
+ * トップに出すのは最新3件まで。
+ */
+import { type DateLike, fmtDate, toDate } from "../lib/status";
+import Badge from "./Badge.astro";
+
+export interface NewsItem {
+  date: DateLike;
+  category: "お知らせ" | "アップデート" | "メンテナンス" | string;
+  title: string;
+  href?: string;
+  pinned?: boolean;
+}
+
+interface Props {
+  items: NewsItem[];
+  class?: string;
+}
+
+const { items, class: klass } = Astro.props;
+---
+
+<ul class:list={["bs-news", klass]}>
+  {
+    items.map((n) => (
+      <li class="bs-news__item" data-category={n.category}>
+        <a class="bs-news__link" href={n.href ?? "#"}>
+          <time class="bs-news__date" datetime={toDate(n.date).toISOString()}>
+            {fmtDate(n.date).slice(0, 10)}
+          </time>
+          <span>
+            <Badge tone="category" size="sm">
+              {n.category}
+            </Badge>
+          </span>
+          <span class="bs-news__title">
+            {n.pinned && <span class="bs-news__pin">ピン留め</span>}
+            {n.title}
+          </span>
+          <span class="bs-news__arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style is:global>
+  @layer components {
+    .bs-news {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-width: 820px;
+      background: var(--card);
+      border: var(--stroke) solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sticker);
+      overflow: hidden;
+    }
+    .bs-news__item + .bs-news__item {
+      border-top: var(--stroke-hair) dashed var(--line-soft);
+    }
+    .bs-news__item[hidden] {
+      display: none;
+    }
+    .bs-news__link {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: var(--space-1) var(--space-4);
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-4) var(--space-6);
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .bs-news__link:hover {
+      background: var(--paper);
+    }
+    .bs-news__link:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: -6px;
+    }
+    .bs-news__date {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+    .bs-news__title {
+      grid-column: 1 / -1;
+      font-weight: 700;
+      line-height: 1.6;
+      word-break: auto-phrase;
+      text-wrap: pretty;
+    }
+    .bs-news__arrow {
+      display: none;
+      font-family: var(--font-display);
+    }
+    .bs-news__pin {
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      color: var(--brand-red);
+      margin-right: var(--space-2);
+    }
+    @media (min-width: 640px) {
+      .bs-news__link {
+        grid-template-columns: 7.5em auto 1fr auto;
+      }
+      .bs-news__title {
+        grid-column: auto;
+      }
+      .bs-news__arrow {
+        display: block;
+      }
+    }
+  }
+</style>

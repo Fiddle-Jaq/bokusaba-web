@@ -1,19 +1,33 @@
 ---
 import { Font } from "astro:assets";
+import ojipanLogo from "../assets/logos/ojipan-logo.webp";
+import BottomCta from "../components/BottomCta.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
 import "../styles/global.css";
 
 interface Props {
-  title: string;
+  /** ページ名。空ならサイト名だけ */
+  title?: string;
   description?: string;
+  /** ヘッダーの現在地（WORLDS など） */
+  current?: string;
   noindex?: boolean;
+  /** ヘッダー・フッター・下部固定ボタンを出さない（styleguide など） */
+  bare?: boolean;
 }
 
+const SITE = "ぼくらのサバイバル生活";
 const {
   title,
-  description = "おじパンミュージックが運営するマインクラフトコミュニティ「ぼくらのサバイバル生活」の公式サイト。",
+  description = "3兄弟ユニット「おじパンミュージック」が運営するマイクラサーバー「ぼくらのサバイバル生活」の公式サイト。今のワールドと参加方法、イベント、配信をまとめています。",
+  current,
   noindex = false,
+  bare = false,
 } = Astro.props;
-const fullTitle = title ? `${title} | ぼくらのサバイバル生活` : "ぼくらのサバイバル生活";
+const fullTitle = title ? `${title} | ${SITE}` : `${SITE} | おじパンミュージックのマイクラサーバー`;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const ogImage = Astro.site ? new URL("/og.png", Astro.site).href : "/og.png";
 ---
 
 <!doctype html>
@@ -26,20 +40,55 @@ const fullTitle = title ? `${title} | ぼくらのサバイバル生活` : "ぼ�
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content={Astro.url.pathname === "/" ? "website" : "article"} />
+    <meta property="og:site_name" content={SITE} />
+    <meta property="og:title" content={title ?? SITE} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content="ja_JP" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap.xml" />
     <Font cssVariable="--font-dela" preload />
     <Font cssVariable="--font-zen" />
     <Font cssVariable="--font-dot" />
   </head>
   <body>
-    <slot />
-    <footer class="bs-on-dark bg-brand-navy px-4 py-12 text-on-dark sm:px-8">
-      <div class="mx-auto flex max-w-[1200px] flex-col gap-2">
-        <p class="m-0 font-display text-[20px] leading-snug">ぼくらのサバイバル生活</p>
-        <p class="m-0 text-[14px] leading-relaxed">
-          Minecraft は Mojang Studios の商標です。本サイトは Mojang / Microsoft とは無関係です。
-        </p>
-        <p class="m-0 text-[12px]">© おじパンミュージック</p>
-      </div>
-    </footer>
+    <a class="bs-skip" href="#main">本文へ移動</a>
+    {!bare && <SiteHeader logo={ojipanLogo} current={current} />}
+    <main id="main">
+      <slot />
+    </main>
+    {!bare && <SiteFooter />}
+    {!bare && <BottomCta />}
+    <script>
+      import { refreshStatuses } from "../lib/status-client";
+
+      /* ビルドから日付が変わっていても、表示時の日時で状態と「あと○日」を出し直す */
+      refreshStatuses();
+    </script>
   </body>
 </html>
+
+<style is:global>
+  @layer components {
+    .bs-skip {
+      position: absolute;
+      left: var(--space-4);
+      top: -100px;
+      z-index: calc(var(--z-menu) + 1);
+      padding: var(--space-2) var(--space-4);
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--brand-gold);
+      border: var(--stroke) solid var(--ink);
+      border-radius: var(--radius-md);
+    }
+    .bs-skip:focus {
+      top: var(--space-2);
+    }
+  }
+</style>

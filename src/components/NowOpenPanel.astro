@@ -1,5 +1,4 @@
 ---
-import { Image } from "astro:assets";
 import { getEntry } from "astro:content";
 /**
  * 公開中（またはもうすぐ公開）のワールドを、トップで一番大きく見せるパネル。1ページに1つだけ。
@@ -12,6 +11,7 @@ import Badge from "./Badge.astro";
 import Countdown from "./Countdown.astro";
 import DiscordButton from "./DiscordButton.astro";
 import Marquee from "./Marquee.astro";
+import WorldLogo from "./WorldLogo.astro";
 
 export interface World {
   name: string;
@@ -19,7 +19,8 @@ export interface World {
   season?: string;
   start: DateLike;
   end?: DateLike | null;
-  logo: ImageMetadata | string;
+  /** 空ならロゴ準備中の絵 */
+  logo?: ImageMetadata | string;
   accent?: string;
   edition?: "java" | "bedrock" | "both";
   version?: string;
@@ -29,10 +30,12 @@ interface Props {
   world: World;
   discordUrl?: string;
   now?: DateLike;
+  /** 見出しのレベル（ページ内の位置に合わせる） */
+  headingLevel?: "h2" | "h3";
   class?: string;
 }
 
-const { world: w, discordUrl, now, class: klass } = Astro.props;
+const { world: w, discordUrl, now, headingLevel: Name = "h3", class: klass } = Astro.props;
 const settings = (await getEntry("settings", "site"))?.data;
 const infoChannel = settings?.discordInfoChannel ?? "#サーバー情報";
 
@@ -43,14 +46,13 @@ const startIso = toDate(w.start).toISOString();
 const endIso = w.end ? toDate(w.end).toISOString() : "";
 /** その状態のときだけ表示する要素の hidden を決める */
 const hide = (...when: Status[]) => !when.includes(status);
-const alt = `${w.name} のロゴ`;
 ---
 
 <section
   class:list={["bs-nowopen", klass]}
   style={w.accent ? `--world-accent: ${w.accent}` : undefined}
   aria-label="公開中のワールド"
-  data-nowopen
+  data-status-root
   data-start={startIso}
   data-end={endIso}
 >
@@ -70,20 +72,14 @@ const alt = `${w.name} のロゴ`;
           </span>
         )
       }
-      {
-        typeof w.logo === "string" ? (
-          <img class="bs-nowopen__logo" src={w.logo} alt={alt} />
-        ) : (
-          <Image
-            class="bs-nowopen__logo"
-            src={w.logo}
-            alt={alt}
-            widths={[320, 460, 920]}
-            sizes="(min-width: 1024px) 460px, 80vw"
-            loading="eager"
-          />
-        )
-      }
+      <WorldLogo
+        class="bs-nowopen__logo"
+        logo={w.logo}
+        alt={`${w.name} のロゴ`}
+        widths={[320, 460, 920]}
+        sizes="(min-width: 1024px) 460px, 80vw"
+        loading="eager"
+      />
     </div>
 
     <div class="bs-nowopen__info">
@@ -101,7 +97,7 @@ const alt = `${w.name} のロゴ`;
         {w.version && <Badge tone="java" size="sm">{`Ver.${w.version}`}</Badge>}
       </div>
 
-      <h3 class="bs-nowopen__name">{w.name}</h3>
+      <Name class="bs-nowopen__name">{w.name}</Name>
       {w.catch && <p class="bs-nowopen__catch">{w.catch}</p>}
       <p class="bs-nowopen__period">{`${fmtDate(w.start)} 〜 ${w.end ? fmtDate(w.end) : ""}`}</p>
 
@@ -130,23 +126,6 @@ const alt = `${w.name} のロゴ`;
   </div>
 </section>
 
-<script>
-  import { daysUntil, getStatus } from "../lib/status";
-
-  /* ビルドから日付が変わっていても、表示時の日時で状態と「あと○日」を出し直す */
-  for (const panel of document.querySelectorAll<HTMLElement>("[data-nowopen]")) {
-    const start = panel.dataset.start;
-    if (!start) continue;
-    const status = getStatus(start, panel.dataset.end || null);
-    for (const el of panel.querySelectorAll<HTMLElement>("[data-when]")) {
-      el.hidden = !(el.dataset.when ?? "").split(" ").includes(status);
-    }
-    for (const cd of panel.querySelectorAll<HTMLElement>("[data-countdown-to]")) {
-      const num = cd.querySelector("[data-countdown-num]");
-      if (num && cd.dataset.countdownTo) num.textContent = String(daysUntil(cd.dataset.countdownTo));
-    }
-  }
-</script>
 
 <style is:global>
   @layer components {

@@ -1,0 +1,140 @@
+---
+/**
+ * 参加までの3ステップ。サーバーアドレスは書かない。1つ目にだけ Discord に参加するボタンを付ける。
+ * PC（900px以上）では3列、それより狭いと縦に並ぶ。
+ */
+import { getSettings } from "../lib/content";
+import DiscordButton from "./DiscordButton.astro";
+
+interface Step {
+  title: string;
+  /** HTML 可（<code> など） */
+  text: string;
+}
+
+interface Props {
+  steps?: Step[];
+  /** false でボタンを出さない。省くとサイト設定の招待リンク */
+  discordUrl?: string | false;
+  headingLevel?: "h2" | "h3";
+}
+
+const settings = await getSettings();
+const channel = settings.discordInfoChannel;
+const DEFAULT_STEPS: Step[] = [
+  {
+    title: "Discordに参加",
+    text: "下のボタンから「ぼくらのサバイバル生活」のDiscordサーバーに参加します。",
+  },
+  {
+    title: "アドレスとルールを確認",
+    text: `<code>${channel}</code> チャンネルで、今のワールドのアドレスとルールをチェック。`,
+  },
+  {
+    title: "マイクラで接続",
+    text: "Java版は「マルチプレイ」→「サーバーを追加」、統合版は「遊ぶ」→「サーバー」→「サーバーを追加」から入れます。",
+  },
+];
+
+const { steps = DEFAULT_STEPS, discordUrl, headingLevel: Name = "h3" } = Astro.props;
+---
+
+<ol class="bs-steps">
+  {
+    steps.map((s, i) => (
+      <li class="bs-step">
+        <span class="bs-step__num" aria-hidden="true">
+          {i + 1}
+        </span>
+        <Name class="bs-step__title">
+          <span class="bs-vh">{`ステップ${i + 1}：`}</span>
+          {s.title}
+        </Name>
+        <p class="bs-step__text" set:html={s.text} />
+        {i === 0 && discordUrl !== false && (
+          <div>
+            <DiscordButton url={discordUrl} />
+          </div>
+        )}
+      </li>
+    ))
+  }
+</ol>
+
+<style is:global>
+  @layer components {
+    .bs-steps {
+      list-style: none;
+      margin: 0;
+      padding: 26px 8px 8px 0;
+      display: grid;
+      gap: calc(var(--space-8) + 26px) var(--space-8);
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 900px) {
+      .bs-steps {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .bs-step {
+      position: relative;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding: var(--space-12) var(--space-6) var(--space-6);
+      background: var(--card);
+      border: var(--stroke) solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sticker);
+    }
+    .bs-step__num {
+      position: absolute;
+      top: -26px;
+      left: var(--space-6);
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 30px;
+      line-height: 1;
+      border: var(--stroke) solid var(--ink);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sticker-sm);
+      transform: rotate(var(--tilt-left));
+    }
+    .bs-step:nth-child(1) .bs-step__num {
+      background: var(--discord);
+      color: var(--on-dark);
+    }
+    .bs-step:nth-child(2) .bs-step__num {
+      background: var(--brand-gold);
+    }
+    .bs-step:nth-child(3) .bs-step__num {
+      background: var(--status-open);
+      color: var(--on-dark);
+    }
+    .bs-step__title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 20px;
+      line-height: 1.45;
+      word-break: auto-phrase;
+      text-wrap: balance;
+    }
+    .bs-step__text {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.85;
+    }
+    .bs-step__text code {
+      font-family: var(--font-pixel);
+      background: var(--paper-deep);
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+  }
+</style>

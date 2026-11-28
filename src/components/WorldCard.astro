@@ -1,0 +1,163 @@
+---
+/**
+ * ワールド記録の一覧で1つのワールドを表すカード。左右交互に傾けて並べる。
+ * 終わったワールドもロゴは色のまま。状態は期間から決まり、表示時に出し直す。
+ */
+import type { ImageMetadata } from "astro";
+import {
+  type DateLike,
+  fmtDate,
+  getStatus,
+  isDarkColor,
+  STATUS_LABEL,
+  type Status,
+  toDate,
+} from "../lib/status";
+import Badge from "./Badge.astro";
+import WorldLogo from "./WorldLogo.astro";
+
+interface Props {
+  name: string;
+  label?: string;
+  start: DateLike;
+  end?: DateLike | null;
+  logo?: ImageMetadata | string;
+  accent?: string;
+  status?: Status;
+  tilt?: string;
+  href?: string;
+  now?: DateLike;
+  headingLevel?: "h2" | "h3";
+}
+
+const {
+  name,
+  label,
+  start,
+  end,
+  logo,
+  accent,
+  status: fixed,
+  tilt = "0deg",
+  href = "#",
+  now,
+  headingLevel: Name = "h3",
+} = Astro.props;
+const status = fixed ?? getStatus(start, end, now);
+const statuses: Status[] = ["open", "soon", "ended"];
+const style = [accent && `--world-accent: ${accent}`, `--bs-tilt: ${tilt}`]
+  .filter(Boolean)
+  .join("; ");
+---
+
+<a
+  class="bs-world"
+  href={href}
+  style={style}
+  data-status-root={fixed ? undefined : ""}
+  data-start={toDate(start).toISOString()}
+  data-end={end ? toDate(end).toISOString() : ""}
+>
+  <div class:list={["bs-world__art", isDarkColor(accent) && "is-dark"]}>
+    <WorldLogo logo={logo} alt="" widths={[320, 640]} sizes="(min-width: 640px) 320px, 80vw" />
+  </div>
+  <div class="bs-world__body">
+    <div class="bs-world__badges">
+      {
+        statuses.map((s) => (
+          <span data-when={s} hidden={s !== status}>
+            <Badge tone={s} size="sm">
+              {STATUS_LABEL[s]}
+            </Badge>
+          </span>
+        ))
+      }
+      {
+        label && (
+          <Badge tone="java" size="sm">
+            {label}
+          </Badge>
+        )
+      }
+    </div>
+    <Name class="bs-world__name">{name}</Name>
+    <p class="bs-world__period">{`${fmtDate(start)} 〜 ${end ? fmtDate(end) : ""}`}</p>
+  </div>
+</a>
+
+<style is:global>
+  @layer components {
+    .bs-world {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 360px;
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--card);
+      border: var(--stroke) solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sticker);
+      overflow: hidden;
+      transform: rotate(var(--bs-tilt, 0deg));
+      transition:
+        transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.2s;
+    }
+    .bs-world:hover {
+      transform: rotate(0deg) translateY(-4px);
+      box-shadow: var(--shadow-sticker-lg);
+    }
+    .bs-world:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 4px;
+    }
+    .bs-world__art {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 4 / 3;
+      padding: var(--space-4);
+      background: var(--world-accent, var(--brand-sky));
+      border-bottom: var(--stroke) solid var(--ink);
+      container-type: inline-size;
+    }
+    .bs-world__art img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(4px 4px 0 var(--ink));
+    }
+    .bs-world__art.is-dark img {
+      filter: none;
+    }
+    .bs-world__badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+    .bs-world__badges span[hidden] {
+      display: none;
+    }
+    .bs-world__body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      padding: var(--space-4) var(--space-6) var(--space-6);
+    }
+    .bs-world__name {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 20px;
+      line-height: 1.45;
+      word-break: auto-phrase;
+      text-wrap: balance;
+    }
+    .bs-world__period {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+  }
+</style>

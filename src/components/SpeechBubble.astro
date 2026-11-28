@@ -1,0 +1,60 @@
+---
+/** キャラのひとことや短い案内を入れる吹き出し。中身は1〜2行の短い言葉にする。 */
+interface Props {
+  tone?: "sky" | "gold";
+  tail?: "bottom" | "top";
+  class?: string;
+}
+
+const { tone, tail = "bottom", class: klass } = Astro.props;
+---
+
+<p
+  class:list={["bs-bubble", tone && `bs-bubble--${tone}`, tail === "top" && "bs-bubble--tail-top", klass]}
+>
+  <slot />
+</p>
+
+<style is:global>
+  @layer components {
+    .bs-bubble {
+      position: relative;
+      display: inline-block;
+      max-width: 320px;
+      margin: 0;
+      padding: var(--space-3) var(--space-4);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.6;
+      color: var(--ink);
+      background: var(--card);
+      border: var(--stroke) solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sticker-sm);
+      word-break: auto-phrase;
+    }
+    .bs-bubble--sky {
+      background: var(--brand-sky);
+    }
+    .bs-bubble--gold {
+      background: var(--brand-gold);
+    }
+    .bs-bubble::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: inherit;
+      border-right: var(--stroke) solid var(--ink);
+      border-bottom: var(--stroke) solid var(--ink);
+      transform: rotate(45deg);
+      left: 28px;
+      bottom: -10px;
+    }
+    .bs-bubble--tail-top::after {
+      bottom: auto;
+      top: -10px;
+      transform: rotate(225deg);
+    }
+  }
+</style>

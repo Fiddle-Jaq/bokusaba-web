@@ -1,15 +1,403 @@
 ---
+/**
+ * トップページ。順番と背景は docs/design-system/guides/3-pages.md の表のとおり。
+ * HERO → NOW OPEN → NEWS → EVENTS → WORLDS → LIVE & VIDEOS → MEMBERS → JOIN →（フッター）
+ */
+import { Image } from "astro:assets";
+import ojipanLogo from "../assets/logos/ojipan-logo.webp";
+import Badge from "../components/Badge.astro";
 import Button from "../components/Button.astro";
+import DiscordButton from "../components/DiscordButton.astro";
+import Divider from "../components/Divider.astro";
+import EventCard from "../components/EventCard.astro";
+import JoinSteps from "../components/JoinSteps.astro";
+import MemberSticker from "../components/MemberSticker.astro";
+import NewsList from "../components/NewsList.astro";
+import NowOpenPanel from "../components/NowOpenPanel.astro";
 import SectionHeading from "../components/SectionHeading.astro";
+import StreamSchedule from "../components/StreamSchedule.astro";
+import VideoCard from "../components/VideoCard.astro";
+import WorldCard from "../components/WorldCard.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+  eventHref,
+  eventStatus,
+  getEventsSorted,
+  getFeaturedWorld,
+  getMembersSorted,
+  getNewsSorted,
+  getWorldsSorted,
+  MEMBER_COLORS,
+  newsHref,
+  tiltAt,
+  worldHref,
+} from "../lib/content";
+import { getStreamChannels, getStreamItems } from "../lib/streams";
+import { toPanelWorld } from "../lib/worlds";
+import { getLatestVideos } from "../lib/youtube";
+
+const featured = await getFeaturedWorld();
+const news = (await getNewsSorted()).slice(0, 3);
+const worlds = await getWorldsSorted();
+const worldNames = new Map(worlds.map((w) => [w.id, w.data.title]));
+const events = (await getEventsSorted()).filter((e) => eventStatus(e) !== "ended").slice(0, 4);
+const members = await getMembersSorted();
+const channels = await getStreamChannels();
+const streams = await getStreamItems();
+const videos = await getLatestVideos(
+  channels.map((c) => c.id),
+  3,
+);
+const liveUrl = import.meta.env.PUBLIC_LIVE_URL ?? "";
 ---
 
-<BaseLayout title="">
-  <main class="mx-auto flex min-h-[60vh] max-w-[1200px] flex-col justify-center px-4 py-16 sm:px-8">
-    <SectionHeading en="COMING SOON" ja="トップページは準備中" as="h1" />
-    <p class="mb-8 max-w-[32em] text-[18px] font-medium">
-      ぼくらのサバイバル生活の公式サイトをつくっているところです。部品の見本は下のボタンから見られます。
-    </p>
-    <div><Button href="/styleguide" variant="secondary">部品の見本を見る</Button></div>
-  </main>
+<BaseLayout>
+  <section class="hero">
+    <div class="hero__star" aria-hidden="true"></div>
+    <div class="hero__inner">
+      <div class="hero__text">
+        <p class="hero__badge"><Badge tone="open">だれでも参加OK</Badge></p>
+        <h1 class="hero__title">
+          <span class="hero__line">ぼくらの</span>
+          <span class="hero__line"><span class="hero__sticker">サバイバル</span></span>
+          <span class="hero__line">生活へようこそ</span>
+        </h1>
+        <p class="hero__lead">
+          3兄弟ユニット「おじパンミュージック」が運営するマイクラサーバー。誰でも参加できて、みんなで一緒に楽しめるワールドを定期的に公開しています。
+        </p>
+        <div class="hero__ctas">
+          <DiscordButton size="lg" />
+          <Button variant="secondary" size="lg" href="/join/">参加方法</Button>
+        </div>
+      </div>
+      <div class="hero__art">
+        <Image
+          src={ojipanLogo}
+          alt="おじパンミュージックのロゴ（しょうき・強めのおじさん・パンっすの3人）"
+          widths={[320, 560, 720, 1120]}
+          sizes="(min-width: 1024px) 560px, 320px"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="bs-section bs-section--flush-top" aria-label="いま遊べるワールド">
+    <div class="bs-container">
+      {
+        featured ? (
+          <NowOpenPanel world={toPanelWorld(featured)} />
+        ) : (
+          <div class="bs-empty">
+            <p class="m-0 mb-4 font-display text-[22px] leading-snug">次のワールドを準備中！</p>
+            <p class="m-0 mb-6">公開日は Discord でいちばん早くお知らせします。</p>
+            <DiscordButton />
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <Divider from="var(--paper)" to="var(--paper-deep)" />
+  <section class="bs-section bs-section--deep">
+    <div class="bs-container">
+      <SectionHeading en="NEWS" ja="お知らせ" />
+      <NewsList
+        items={news.map((n) => ({
+          date: n.data.date,
+          category: n.data.category,
+          title: n.data.title,
+          pinned: n.data.pinned,
+          href: newsHref(n),
+        }))}
+      />
+      <div class="bs-section__more">
+        <Button href="/news/">お知らせ一覧</Button>
+      </div>
+    </div>
+  </section>
+  <Divider from="var(--paper-deep)" to="var(--paper)" />
+
+  <section class="bs-section">
+    <div class="bs-container">
+      <SectionHeading en="EVENTS" ja="イベント" />
+      {
+        events.length > 0 ? (
+          <div class="events-grid">
+            {events.map((e) => (
+              <EventCard
+                title={e.data.title}
+                startAt={e.data.startAt}
+                endAt={e.data.endAt}
+                world={e.data.world ? worldNames.get(e.data.world.id) : undefined}
+                href={eventHref(e)}
+              />
+            ))}
+          </div>
+        ) : (
+          <p class="bs-empty">いま予定しているイベントはありません。決まったら Discord でもお知らせします。</p>
+        )
+      }
+      <div class="bs-section__more">
+        <Button href="/events/">イベント一覧</Button>
+      </div>
+    </div>
+  </section>
+
+  <section class="bs-section bs-section--flush-top">
+    <div class="bs-container">
+      <SectionHeading en="WORLDS" ja="ワールド記録" />
+      <ul class="worlds-row" aria-label="これまでのワールド">
+        {
+          worlds.map((w, i) => (
+            <li>
+              <WorldCard
+                name={w.data.title}
+                label={w.data.label}
+                start={w.data.startDate}
+                end={w.data.endDate}
+                logo={w.data.logo}
+                accent={w.data.accent}
+                tilt={tiltAt(i)}
+                href={worldHref(w)}
+              />
+            </li>
+          ))
+        }
+      </ul>
+      <div class="bs-section__more">
+        <Button variant="primary" href="/worlds/">ワールド記録を見る</Button>
+      </div>
+    </div>
+  </section>
+
+  <Divider from="var(--paper)" to="var(--paper-deep)" />
+  <section class="bs-section bs-section--deep">
+    <div class="bs-container">
+      <SectionHeading en="LIVE & VIDEOS" ja="配信・動画" />
+      <StreamSchedule items={streams} liveUrl={liveUrl} channels={channels} />
+      {
+        videos.length > 0 ? (
+          <div class="bs-grid videos-grid">
+            {videos.map((v) => (
+              <VideoCard
+                title={v.title}
+                thumbnail={v.thumbnail}
+                date={v.published}
+                channel={v.channelTitle}
+                href={v.url}
+              />
+            ))}
+          </div>
+        ) : (
+          <p class="bs-empty videos-grid">
+            新着動画を読み込めませんでした。各メンバーの YouTube チャンネルから見てね。
+          </p>
+        )
+      }
+      <div class="bs-section__more">
+        <Button href="/videos/">動画・配信をもっと見る</Button>
+      </div>
+    </div>
+  </section>
+  <Divider from="var(--paper-deep)" to="var(--paper)" />
+
+  <section class="bs-section">
+    <div class="bs-container">
+      <SectionHeading en="MEMBERS" ja="メンバー" align="center" />
+      <div class="members-grid">
+        {
+          members.map((m, i) => (
+            <MemberSticker
+              name={m.data.name}
+              kana={m.data.kana}
+              role={m.data.role}
+              text={m.data.profile}
+              image={m.data.image}
+              youtube={m.data.youtube}
+              color={MEMBER_COLORS[m.data.color].color}
+              colorInk={MEMBER_COLORS[m.data.color].ink}
+              tilt={["-2deg", "1.5deg", "-1deg"][i % 3]}
+              quote={m.data.quote}
+              bubble={i % 2 === 0 ? "sky" : "gold"}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <Divider shape="wave" from="var(--paper)" to="var(--brand-navy)" />
+  <section class="bs-section bs-section--navy bs-on-dark">
+    <div class="bs-container">
+      <SectionHeading en="JOIN" ja="3ステップで参加" tone="light" align="center" />
+      <JoinSteps />
+    </div>
+  </section>
 </BaseLayout>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: var(--space-12) var(--space-4) var(--space-16);
+    background: var(--paper);
+  }
+  .hero__inner {
+    position: relative;
+    z-index: 1;
+    max-width: var(--bp-lg);
+    margin: 0 auto;
+    display: grid;
+    gap: var(--space-8);
+    align-items: center;
+  }
+  .hero__badge {
+    margin: 0 0 var(--space-4);
+  }
+  .hero__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(36px, 6.4vw, 84px);
+    line-height: 1.12;
+    letter-spacing: 0.01em;
+  }
+  .hero__line {
+    display: block;
+    white-space: nowrap;
+  }
+  .hero__sticker {
+    display: inline-block;
+    padding: 0 0.12em;
+    background: var(--brand-gold);
+    border: var(--stroke) solid var(--ink);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sticker);
+    transform: rotate(var(--tilt-left));
+  }
+  .hero__lead {
+    margin: var(--space-6) 0 var(--space-8);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.9;
+    max-width: 32em;
+    word-break: auto-phrase;
+    text-wrap: pretty;
+  }
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+  .hero__art {
+    position: relative;
+    order: -1;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+  .hero__art img {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: drop-shadow(8px 8px 0 var(--ink));
+    animation: hero-poyon 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+    transform-origin: 50% 90%;
+  }
+  /* 初回表示でロゴが「ぽよん」と弾む */
+  @keyframes hero-poyon {
+    0% {
+      transform: scale(0.6, 0.6) translateY(20px);
+      opacity: 0;
+    }
+    45% {
+      transform: scale(1.08, 0.94);
+      opacity: 1;
+    }
+    70% {
+      transform: scale(0.97, 1.04);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  .hero__star {
+    position: absolute;
+    z-index: 0;
+    width: 180%;
+    aspect-ratio: 1;
+    top: -40%;
+    right: -70%;
+    background: var(--brand-red);
+    clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    opacity: 0.12;
+    pointer-events: none;
+  }
+  .events-grid {
+    display: grid;
+    gap: var(--space-6);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    padding: 0 8px 8px 0;
+  }
+  .worlds-row {
+    list-style: none;
+    margin: 0;
+    padding: var(--space-2) var(--space-4) var(--space-6);
+    margin-inline: calc(var(--space-4) * -1);
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(78%, 300px);
+    gap: var(--space-6);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--space-4);
+    overscroll-behavior-x: contain;
+  }
+  .worlds-row > li {
+    scroll-snap-align: start;
+    display: flex;
+  }
+  .videos-grid {
+    margin-top: var(--space-12);
+    justify-items: start;
+  }
+  .members-grid {
+    display: grid;
+    gap: var(--space-12) var(--space-8);
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    justify-items: center;
+  }
+  @media (min-width: 640px) {
+    .hero {
+      padding: var(--space-16) var(--space-8) var(--space-24);
+    }
+    .worlds-row {
+      margin-inline: calc(var(--space-8) * -1);
+      padding-inline: var(--space-8);
+      scroll-padding-inline: var(--space-8);
+    }
+  }
+  @media (min-width: 1024px) {
+    .hero__inner {
+      grid-template-columns: 1.1fr 1fr;
+    }
+    .hero__art {
+      order: 0;
+      max-width: none;
+    }
+    .worlds-row {
+      margin-inline: 0;
+      padding: var(--space-2) 8px 8px 0;
+      grid-auto-flow: row;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      overflow: visible;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__art img {
+      animation: none;
+    }
+  }
+</style>

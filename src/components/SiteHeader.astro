@@ -1,0 +1,277 @@
+---
+import { Image } from "astro:assets";
+/**
+ * 全ページ共通のヘッダー。ロゴ・メニュー（英語＋日本語、6つまで）・Discord ボタン。
+ * 1024px 未満では MENU ボタンになり、brand-navy の全画面メニューを開く。
+ */
+import type { ImageMetadata } from "astro";
+import { NAV_ITEMS } from "../lib/nav";
+import DiscordButton from "./DiscordButton.astro";
+
+interface Props {
+  logo: ImageMetadata;
+  /** 今いるページの英語名（例 WORLDS）。下線が付く */
+  current?: string;
+  discordUrl?: string;
+  items?: [string, string, string][];
+}
+
+const { logo, current, discordUrl, items = NAV_ITEMS } = Astro.props;
+---
+
+<header class="bs-header">
+  <div class="bs-header__inner">
+    <a class="bs-header__logo" href="/">
+      <Image
+        src={logo}
+        alt="ぼくらのサバイバル生活 トップへ"
+        height={104}
+        densities={[1, 2]}
+        loading="eager"
+      />
+    </a>
+    <nav class="bs-header__nav" aria-label="メインメニュー">
+      {
+        items.map(([en, ja, href]) => (
+          <a class="bs-nav__link" href={href} aria-current={current === en ? "page" : undefined}>
+            <span class="bs-nav__en">{en}</span>
+            <span class="bs-nav__ja">{ja}</span>
+          </a>
+        ))
+      }
+    </nav>
+    <span class="bs-header__cta"><DiscordButton url={discordUrl} label="Discordに参加" /></span>
+    <button
+      class="bs-header__menu"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-menu"
+      data-menu-open
+    >
+      MENU
+    </button>
+  </div>
+</header>
+
+<div class="bs-menu bs-on-dark" id="site-menu" role="dialog" aria-modal="true" aria-label="メニュー" hidden>
+  <button class="bs-header__menu bs-menu__close" type="button" data-menu-close>とじる</button>
+  {
+    items.map(([en, ja, href]) => (
+      <a class="bs-menu__link" href={href} aria-current={current === en ? "page" : undefined}>
+        <span class="bs-menu__en">{en}</span>
+        <span class="bs-menu__ja">{ja}</span>
+      </a>
+    ))
+  }
+  <a class="bs-menu__link" href="/">
+    <span class="bs-menu__en">TOP</span>
+    <span class="bs-menu__ja">トップ</span>
+  </a>
+  <div class="bs-menu__cta">
+    <DiscordButton url={discordUrl} size="lg" block />
+  </div>
+</div>
+
+<script>
+  const menu = document.getElementById("site-menu");
+  const openBtn = document.querySelector<HTMLButtonElement>("[data-menu-open]");
+  const closeBtn = document.querySelector<HTMLButtonElement>("[data-menu-close]");
+
+  function focusables(): HTMLElement[] {
+    return menu ? [...menu.querySelectorAll<HTMLElement>("a[href], button")] : [];
+  }
+  function setOpen(open: boolean) {
+    if (!menu || !openBtn) return;
+    menu.hidden = !open;
+    openBtn.setAttribute("aria-expanded", String(open));
+    document.documentElement.classList.toggle("is-menu-open", open);
+    if (open) closeBtn?.focus();
+    else openBtn.focus();
+  }
+  openBtn?.addEventListener("click", () => setOpen(true));
+  closeBtn?.addEventListener("click", () => setOpen(false));
+  menu?.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") setOpen(false);
+    if (e.key !== "Tab") return;
+    const els = focusables();
+    const first = els[0];
+    const last = els[els.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last?.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first?.focus();
+    }
+  });
+  // 画面が広くなったら開いたメニューを閉じる
+  window.matchMedia("(min-width: 1024px)").addEventListener("change", (m) => {
+    if (m.matches && menu && !menu.hidden) setOpen(false);
+  });
+</script>
+
+<style is:global>
+  @layer components {
+    .bs-header {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-header);
+      background: var(--paper);
+      border-bottom: var(--stroke) solid var(--ink);
+    }
+    .bs-header__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      max-width: var(--bp-lg);
+      margin: 0 auto;
+      padding: var(--space-2) var(--space-4);
+    }
+    .bs-header__logo {
+      display: block;
+      height: 52px;
+      flex: 0 0 auto;
+      border-radius: var(--radius-sm);
+    }
+    .bs-header__logo img {
+      height: 100%;
+      width: auto;
+      display: block;
+    }
+    .bs-header__nav {
+      display: none;
+    }
+    .bs-nav__link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-height: 44px;
+      justify-content: center;
+      text-decoration: none;
+      color: var(--ink);
+      padding: var(--space-1) var(--space-2);
+      border-radius: var(--radius-sm);
+    }
+    .bs-nav__link:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+    .bs-nav__en {
+      font-family: var(--font-display);
+      font-size: 16px;
+      line-height: 1.1;
+    }
+    .bs-nav__ja {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      line-height: 1.2;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+    .bs-nav__link:hover .bs-nav__en,
+    .bs-nav__link[aria-current="page"] .bs-nav__en {
+      text-decoration: underline;
+      text-decoration-thickness: 4px;
+      text-decoration-color: var(--brand-gold);
+      text-underline-offset: 5px;
+    }
+    .bs-header__cta {
+      display: none;
+    }
+    .bs-header__menu {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: 44px;
+      padding: 0 var(--space-4);
+      font-family: var(--font-pixel);
+      font-size: 14px;
+      background: var(--brand-gold);
+      color: var(--ink);
+      border: var(--stroke) solid var(--ink);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-sticker-sm);
+      cursor: pointer;
+    }
+    .bs-header__menu:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+    .bs-menu {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-menu);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      padding: var(--space-16) var(--space-6) calc(var(--space-8) + env(safe-area-inset-bottom));
+      background: var(--brand-navy);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .bs-menu[hidden] {
+      display: none;
+    }
+    .bs-menu__close {
+      position: absolute;
+      top: var(--space-3);
+      right: var(--space-4);
+    }
+    .bs-menu .bs-menu__close:focus-visible {
+      outline-color: var(--focus-ring-on-dark);
+    }
+    .bs-menu__link {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-3);
+      padding: var(--space-3) 0;
+      text-decoration: none;
+      color: var(--on-dark);
+      border-bottom: var(--stroke-hair) dashed var(--line-soft);
+    }
+    .bs-menu__link:focus-visible {
+      outline: 3px solid var(--focus-ring-on-dark);
+      outline-offset: 2px;
+    }
+    .bs-menu__link[aria-current="page"] .bs-menu__en {
+      color: var(--brand-gold);
+    }
+    .bs-menu__en {
+      font-family: var(--font-display);
+      font-size: 32px;
+      line-height: 1.1;
+    }
+    .bs-menu__ja {
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      color: var(--brand-gold);
+    }
+    .bs-menu__cta {
+      margin-top: var(--space-6);
+    }
+    .is-menu-open,
+    .is-menu-open body {
+      overflow: hidden;
+    }
+    @media (min-width: 640px) {
+      .bs-header__inner {
+        padding: var(--space-3) var(--space-8);
+      }
+    }
+    @media (min-width: 1024px) {
+      .bs-header__nav {
+        display: flex;
+        gap: clamp(var(--space-2), 1.6vw, var(--space-6));
+        align-items: center;
+      }
+      .bs-header__cta {
+        display: inline-flex;
+      }
+      .bs-header__menu {
+        display: none;
+      }
+    }
+  }
+</style>
