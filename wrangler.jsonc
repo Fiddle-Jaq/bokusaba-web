@@ -1,0 +1,14 @@
+// サイト本体。静的ファイルだけを配信する Worker（スクリプトなし＝静的アセットのリクエストは無料・無制限）。
+// デプロイは GitHub Actions（.github/workflows/deploy.yml）が `npm run build` のあとに行う。
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "bokusaba",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // 見つからない URL には dist/404.html を 404 で返す
+    "not_found_handling": "404-page",
+    // /worlds/no9 → /worlds/no9/ のように、末尾のスラッシュをそろえる
+    "html_handling": "auto-trailing-slash"
+  }
+}

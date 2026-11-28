@@ -1,0 +1,65 @@
+# チェック → ビルド → Cloudflare へデプロイ。
+# - main への push（管理画面での保存も含む）と、毎日 03:00 JST（YouTube の新着と公開中の判定を更新）
+# - Secrets の CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID が未登録のあいだは、デプロイだけ飛ばす
+name: ビルドとデプロイ
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 18 * * *" # 18:00 UTC = 03:00 JST
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: リント
+        run: npm run lint
+
+      - name: 型チェック
+        run: npm run check
+
+      - name: ビルド
+        run: npm run build
+        env:
+          # リポジトリの「Variables」に登録する（docs の手順を参照）。未登録でもビルドは通る
+          SITE_URL: ${{ vars.SITE_URL }}
+          PUBLIC_LIVE_URL: ${{ vars.PUBLIC_LIVE_URL }}
+
+      - name: デプロイできるか確認
+        id: can-deploy
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$TOKEN" ] && [ -n "$ACCOUNT" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Cloudflare の Secrets が未登録なので、デプロイは飛ばしました"
+          fi
+
+      - name: Cloudflare へデプロイ
+        if: steps.can-deploy.outputs.ok == 'true' && github.ref == 'refs/heads/main'
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

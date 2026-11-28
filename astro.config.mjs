@@ -4,6 +4,9 @@ import { defineConfig, fontProviders } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
+  // 公開先の URL（例 https://bokusaba.<アカウント>.workers.dev）。GitHub Actions の変数 SITE_URL から渡す。
+  // 未設定のときは canonical・OGP の絶対 URL・サイトマップを出さない
+  site: process.env.SITE_URL || undefined,
   output: "static",
   vite: {
     plugins: [tailwindcss()],
