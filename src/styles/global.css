@@ -62,11 +62,14 @@
  * Astro Fonts API が読み込んだ書体（--font-dela / --font-zen / --font-dot）で、
  * トークンの書体変数を置き換える。代替書体は astro.config.mjs の fallbacks に tokens.css と同じ順で書いてある。
  * tokens.css 本体は書き換えない。
+ *
+ * 見出しとラベルは、ビルド時に作る「サイトで使う文字だけのサブセット」（src/integrations/subset-fonts.ts）を先頭に置く。
+ * サブセットにない文字だけ、その次の Fonts API の書体で表示される。開発サーバーではサブセットがないので Fonts API の書体になる。
  */
 :root {
-  --font-display: var(--font-dela);
+  --font-display: "Dela Gothic One Subset", var(--font-dela);
   --font-body: var(--font-zen);
-  --font-pixel: var(--font-dot), var(--font-zen), monospace;
+  --font-pixel: "DotGothic16 Subset", var(--font-dot), var(--font-zen), monospace;
 }
 
 @layer base {

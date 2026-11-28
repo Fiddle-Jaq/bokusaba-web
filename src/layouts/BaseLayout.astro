@@ -52,7 +52,8 @@ const ogImage = Astro.site ? new URL("/og.png", Astro.site).href : "/og.png";
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap.xml" />
-    <Font cssVariable="--font-dela" preload />
+    {/* Dela Gothic One はビルド時に作るサブセットを先に読む（preload もそちらで入れる）ので、ここでは preload しない */}
+    <Font cssVariable="--font-dela" />
     <Font cssVariable="--font-zen" />
     <Font cssVariable="--font-dot" />
   </head>
