@@ -6,7 +6,7 @@ catch: 今回のワールドは洞窟限定でのサバイバル生活です。
 startDate: 2025-10-04T20:00:00+09:00
 endDate: 2025-12-23T23:59:00+09:00
 edition: both
-logo: ../../assets/logos/server-logo-no3.webp
+logo: ../../assets/worlds/server-logo-no3.webp
 accent: '#22103A'
 label: BOKUSABA II No.3
 version: '1.21'

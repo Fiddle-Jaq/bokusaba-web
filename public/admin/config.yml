@@ -1,5 +1,6 @@
 # Sveltia CMS の設定。src/content.config.ts のスキーマと同じ内容に保つこと。
 # ログインは認証用 Worker（sveltia-cms-auth）が GitHub との間を中継する。
+# 画面の言葉はブラウザの言語に合わせて自動で日本語になる（Sveltia には言語を固定する設定がない）。
 backend:
   name: github
   repo: Fiddle-Jaq/bokusaba-web
@@ -21,18 +22,26 @@ logo:
 slug:
   encoding: ascii
   clean_accents: true
+  # ファイル名の日付（{{year}} など）を編集する人の時刻（日本時間）で付ける。既定の UTC だと朝9時まで前日になる
+  timezone: local
 
 # 空欄の任意項目はファイルに書かない（空文字だと日付などの読み込みでビルドが止まるため）
 output:
   omit_empty_optional_fields: true
-# 全体の画像フォルダ（予備）。画像を使うコレクションは、それぞれ自分のフォルダ（記事からの相対パス）を持つ
-media_folder: src/assets/uploads
+
+# 画像の置き場所。コレクションごとに、media_folder はリポジトリの中の場所（/ から）、
+# public_folder はファイルに書く値（記事からの相対パス。Astro はこれで画像を読む）にしてある。
+# 全体の値は予備（画像を使わないサイト設定など）。全体の public_folder は / から書く決まり
+media_folder: /src/assets/uploads
 public_folder: /src/assets/uploads
 
 collections:
+  # ---------- ワールド ----------
   - name: worlds
     label: ワールド
     label_singular: ワールド
+    icon: public
+    description: 公開するワールドの名前・期間・ロゴを登録します。期間を入れておけば「公開中」「終了」はサイトが自動で切り替えます。
     folder: src/content/worlds
     create: true
     extension: md
@@ -41,248 +50,410 @@ collections:
       template: "{{year}}-{{month}}-{{slug}}"
       # 作るときだけ URL 名を変えられる（あとから変えるとリンクや関連づけが切れるため）
       editable: [create]
-      hint: ページの URL になる名前。英小文字・数字・ハイフンで（例 2026-12-sky-island）
+      hint: ページの URL になる名前です。英小文字・数字・ハイフンで（例 `2026-12-sky-island`）。あとからは変えられません
       pattern: ["^[a-z0-9]+(-[a-z0-9]+)*$", "英小文字・数字・ハイフンだけで入れてください"]
-    media_folder: ../../assets/worlds
+    media_folder: /src/assets/worlds
     public_folder: ../../assets/worlds
+    editor: { preview: false }
+    summary: "{{title}}　{{startDate | date('YYYY.MM.DD')}} 〜 {{endDate | date('YYYY.MM.DD') | default('無期限')}}"
+    thumbnail: [logo, cover]
+    sortable_fields:
+      fields: [startDate, title]
+      default: { field: startDate, direction: descending }
+    view_filters:
+      filters:
+        - { name: soon, label: 公開予定（これから始まる）, field: startDate, gt: "{{now}}" }
+        - { name: ended, label: 終了したもの, field: endDate, lt: "{{now}}" }
     fields:
-      - { name: title, label: ワールド名, widget: string }
-      - { name: catch, label: ひとこと紹介, widget: string, required: false }
+      - name: title
+        label: ワールドの名前
+        widget: string
+        hint: 例）ぼくらの洞窟生活
       - name: startDate
-        label: 公開開始日時（日本時間）
+        label: 公開が始まる日時
         widget: datetime
         input_timezone: Asia/Tokyo
+        default: "{{now}}"
+        hint: 日本時間で入れます。右の「現在時刻」を押すと今の日時が入ります
       - name: endDate
-        label: 公開終了日時（空欄なら無期限）
+        label: 公開が終わる日時（決まっていなければ空欄）
         widget: datetime
         input_timezone: Asia/Tokyo
         required: false
-      - name: edition
-        label: 対応エディション
-        widget: select
-        options:
-          - { label: Java版, value: java }
-          - { label: 統合版, value: bedrock }
-          - { label: Java版・統合版の両方, value: both }
-        default: both
+        hint: 空欄のあいだは「公開中」のまま表示されます
+      - name: catch
+        label: ひとことで紹介
+        widget: string
+        required: false
+        hint: カードの下に出る短い文。例）クリスタルを持った紫のネコが目印のワールド
+      - name: body
+        label: 紹介文
+        widget: markdown
+        required: false
+        hint: ワールドのページに出る説明。遊び方やルールなど
       - name: logo
-        label: ワールドのロゴ
+        label: ワールドのロゴ（あれば）
         widget: image
         required: false
-        hint: 透過PNGかWebP、長辺1200px程度。まだないときは空欄（「ロゴ準備中」の絵になります）
+        accept: image/png,image/webp
+        hint: 背景が透明な PNG か WebP。長辺1200px くらい、2MB まで。まだなければ空欄で「ロゴ準備中」になります
       - name: accent
-        label: ロゴの背景色
+        label: ロゴの後ろの色
         widget: color
-        hint: ロゴの線がこげ茶ならロゴの中の明るい色、白く光る線なら夜空のような濃い色（例 #22103A）
-      - { name: label, label: ロゴの番号（例 No.9）, widget: string, required: false }
-      - { name: version, label: 対応バージョン（例 1.21）, widget: string, required: false }
-      - {
-          name: cover,
-          label: カバー写真,
-          widget: image,
-          required: false,
-          hint: 長辺2000px程度に縮小してからアップロード,
-        }
+        allowInput: true
+        default: "#E6DBFF"
+        hint: ロゴの線がこげ茶なら、ロゴの中の明るい色（例 #E6DBFF）。白く光るネオンのロゴなら、夜空のような濃い色（例 #22103A）
+      - name: label
+        label: ロゴの番号（あれば）
+        widget: string
+        required: false
+        hint: ロゴに書いてある番号。例）No.9、BOKUSABA II No.3
+      - name: edition
+        label: 遊べるマイクラ
+        widget: select
+        options:
+          - { label: Java版・統合版の両方, value: both }
+          - { label: Java版だけ, value: java }
+          - { label: 統合版だけ, value: bedrock }
+        default: both
+      - name: version
+        label: 対応バージョン（あれば）
+        widget: string
+        required: false
+        hint: 数字だけ。例）1.21
+      - name: cover
+        label: カバー写真（あれば）
+        widget: image
+        required: false
+        accept: image/png,image/jpeg,image/webp
+        hint: ゲーム内のスクリーンショット。長辺2000px くらい、2MB まで
       - name: gallery
-        label: 写真ギャラリー
+        label: 写真ギャラリー（あれば）
         widget: list
         required: false
-        field: { name: image, label: 写真, widget: image }
-        hint: ゲーム内のスクリーンショット。1枚2MBまで
+        field:
+          { name: image, label: 写真, widget: image, accept: "image/png,image/jpeg,image/webp" }
+        hint: ゲーム内のスクリーンショット。1枚2MB まで
       - name: youtube
-        label: 関連動画のURL
+        label: このワールドの動画（あれば）
         widget: list
         required: false
         field:
           name: url
-          label: YouTubeのURL
+          label: YouTube の URL
           widget: string
           pattern:
             [
               '^https://(www\.)?(youtube\.com|youtu\.be)/\S+$',
               "https://www.youtube.com/watch?v=… の形で入れてください",
             ]
-      - { name: body, label: 本文, widget: markdown, required: false }
+        hint: 例）`https://www.youtube.com/watch?v=abcd1234`
 
+  # ---------- イベント ----------
   - name: events
     label: イベント
     label_singular: イベント
+    icon: celebration
+    description: 建築コンテストや討伐ナイトなど、日時が決まった催しを登録します。
     folder: src/content/events
     create: true
     extension: md
     format: frontmatter
     slug:
       template: "{{year}}-{{month}}-{{day}}-{{slug}}"
-      # 作るときだけ URL 名を変えられる（あとから変えるとリンクや関連づけが切れるため）
       editable: [create]
-      hint: ページの URL になる名前。英小文字・数字・ハイフンで（例 2026-12-05-build-contest）
+      hint: ページの URL になる名前です。英小文字・数字・ハイフンで（例 `2026-12-05-build-contest`）。あとからは変えられません
       pattern: ["^[a-z0-9]+(-[a-z0-9]+)*$", "英小文字・数字・ハイフンだけで入れてください"]
-    media_folder: ../../assets/events
+    media_folder: /src/assets/events
     public_folder: ../../assets/events
+    editor: { preview: false }
+    summary: "{{title}}　{{startAt | date('YYYY.MM.DD HH:mm')}}〜"
+    thumbnail: cover
+    sortable_fields:
+      fields: [startAt, title]
+      default: { field: startAt, direction: descending }
+    view_filters:
+      filters:
+        - { name: soon, label: これから開催, field: startAt, gt: "{{now}}" }
+        - { name: past, label: 開始済み・終了, field: startAt, lte: "{{now}}" }
     fields:
-      - { name: title, label: イベント名, widget: string }
+      - name: title
+        label: イベントの名前
+        widget: string
+        hint: 例）建築コンテスト「みんなの家」
+      - name: startAt
+        label: 始まる日時
+        widget: datetime
+        input_timezone: Asia/Tokyo
+        default: "{{now}}"
+        hint: 日本時間で入れます
+      - name: endAt
+        label: 終わる日時（あれば）
+        widget: datetime
+        input_timezone: Asia/Tokyo
+        required: false
+        hint: 空欄なら、始まる日時だけを表示します
+      - name: place
+        label: ゲームの中の集合場所（あれば）
+        widget: string
+        required: false
+        hint: 例）スポーン地点のエンドポータル前
+      - name: body
+        label: 説明
+        widget: markdown
+        required: false
+        hint: 何をするか、参加のしかた、持ち物など
       - name: world
-        label: 対象のワールド
+        label: どのワールドのイベントか（あれば）
         widget: relation
         collection: worlds
         value_field: "{{slug}}"
         search_fields: [title]
         display_fields: [title]
+        sort_by: { field: startDate, direction: descending }
+        dropdown_threshold: 1
         required: false
-      - name: startAt
-        label: 開始日時（日本時間）
-        widget: datetime
-        input_timezone: Asia/Tokyo
-      - name: endAt
-        label: 終了日時（日本時間・任意）
-        widget: datetime
-        input_timezone: Asia/Tokyo
+      - name: cover
+        label: カバー写真（あれば）
+        widget: image
         required: false
-      - { name: place, label: ゲーム内の場所, widget: string, required: false }
-      - { name: cover, label: カバー写真, widget: image, required: false }
-      - { name: body, label: 本文, widget: markdown, required: false }
+        accept: image/png,image/jpeg,image/webp
+        hint: 長辺2000px くらい、2MB まで
 
+  # ---------- お知らせ ----------
   - name: news
     label: お知らせ
     label_singular: お知らせ
+    icon: campaign
+    description: メンテナンスやアップデート、新しいワールドなどのお知らせを書きます。
     folder: src/content/news
     create: true
     extension: md
     format: frontmatter
     slug:
       template: "{{year}}-{{month}}-{{day}}-{{slug}}"
-      # 作るときだけ URL 名を変えられる（あとから変えるとリンクや関連づけが切れるため）
       editable: [create]
-      hint: ページの URL になる名前。英小文字・数字・ハイフンで（例 2026-12-05-build-contest）
+      hint: ページの URL になる名前です。英小文字・数字・ハイフンで（例 `2026-12-05-maintenance`）。あとからは変えられません
       pattern: ["^[a-z0-9]+(-[a-z0-9]+)*$", "英小文字・数字・ハイフンだけで入れてください"]
-    media_folder: ../../assets/news
+    media_folder: /src/assets/news
     public_folder: ../../assets/news
+    editor: { preview: false }
+    summary: "{{title}}　{{date | date('YYYY.MM.DD')}}　{{category}}{{pinned | ternary('　ピン留め', '')}}"
+    thumbnail: cover
+    sortable_fields:
+      fields: [date, title]
+      default: { field: date, direction: descending }
+    view_filters:
+      filters:
+        - { name: info, label: お知らせ, field: category, pattern: "^お知らせ$" }
+        - { name: update, label: アップデート, field: category, pattern: "^アップデート$" }
+        - { name: maintenance, label: メンテナンス, field: category, pattern: "^メンテナンス$" }
+        - { name: pinned, label: ピン留め, field: pinned, pattern: true }
     fields:
-      - { name: title, label: タイトル, widget: string }
+      - name: title
+        label: タイトル
+        widget: string
+        hint: 例）12/20 21:00〜 サーバーメンテナンスのお知らせ
       - name: date
-        label: 日付（日本時間）
+        label: 日付
         widget: datetime
         input_timezone: Asia/Tokyo
+        default: "{{now}}"
+        hint: 新しく作ると今の日時が入ります。一覧はこの日付の新しい順に並びます
       - name: category
-        label: カテゴリ
+        label: 種類
         widget: select
         options: [お知らせ, アップデート, メンテナンス]
         default: お知らせ
-      - { name: pinned, label: ピン留め, widget: boolean, default: false }
-      - { name: cover, label: カバー画像（任意）, widget: image, required: false }
-      - { name: body, label: 本文, widget: markdown }
+      - name: body
+        label: 本文
+        widget: markdown
+      - name: pinned
+        label: いちばん上に固定する
+        widget: boolean
+        default: false
+        hint: オンにすると、日付に関係なく一覧のいちばん上に出ます。大事なお知らせだけに
+      - name: cover
+        label: 画像（あれば）
+        widget: image
+        required: false
+        accept: image/png,image/jpeg,image/webp
+        hint: 長辺2000px くらい、2MB まで
 
+  # ---------- 配信予定 ----------
+  - name: streams
+    label: 配信予定
+    label_singular: 配信予定
+    icon: live_tv
+    description: YouTube で配信の枠を作る前に、先に告知したいときだけ使います。枠を作ったあとは自動で表示されます。
+    folder: src/content/streams
+    create: true
+    extension: yaml
+    format: yaml
+    identifier_field: title
+    slug:
+      template: "{{year}}-{{month}}-{{day}}-{{slug}}"
+      editable: [create]
+      hint: 管理用の名前です。英小文字・数字・ハイフンで（例 `2026-12-05-shoki-live`）
+      pattern: ["^[a-z0-9]+(-[a-z0-9]+)*$", "英小文字・数字・ハイフンだけで入れてください"]
+    editor: { preview: false }
+    summary: "{{title}}　{{startAt | date('YYYY.MM.DD HH:mm')}}〜"
+    sortable_fields:
+      fields: [startAt, title]
+      default: { field: startAt, direction: descending }
+    view_filters:
+      filters:
+        - { name: soon, label: これからの配信, field: startAt, gt: "{{now}}" }
+    fields:
+      - name: member
+        label: 配信する人
+        widget: relation
+        collection: members
+        value_field: "{{slug}}"
+        search_fields: [name]
+        display_fields: [name]
+        sort_by: { field: order }
+      - name: title
+        label: 配信のタイトル
+        widget: string
+        hint: 例）新曲づくり 作業配信
+      - name: startAt
+        label: 始まる日時
+        widget: datetime
+        input_timezone: Asia/Tokyo
+        default: "{{now}}"
+        hint: 日本時間で入れます。始まって3時間たつと、サイトから自動で消えます
+      - name: url
+        label: 配信ページの URL（あれば）
+        widget: string
+        required: false
+        hint: 空欄なら、その人の YouTube チャンネルにつながります
+        pattern: ['^https://\S+$', "https:// から始まる URL を入れてください"]
+
+  # ---------- メンバー ----------
   - name: members
     label: メンバー
     label_singular: メンバー
+    icon: group
+    description: 3人のプロフィールです。紹介文とひとことは本人の言葉で書きます。
     folder: src/content/members
     create: false
     delete: false
     extension: yaml
     format: yaml
     identifier_field: name
-    media_folder: ../../assets/characters
+    media_folder: /src/assets/characters
     public_folder: ../../assets/characters
+    editor: { preview: false }
+    summary: "{{name}}　{{role}}"
+    thumbnail: image
+    sortable_fields:
+      fields: [order, name]
+      default: { field: order, direction: ascending }
     fields:
-      - { name: name, label: 名前, widget: string }
-      - { name: kana, label: 英字表記（例 PANSSU）, widget: string }
-      - { name: order, label: 並び順, widget: number, value_type: int }
-      - { name: role, label: 担当, widget: string }
+      - name: name
+        label: 名前
+        widget: string
+      - name: role
+        label: 担当
+        widget: string
+        hint: 例）末っ子・デザイン担当
+      - name: profile
+        label: 紹介文
+        widget: text
+        hint: メンバーのページとトップに出ます。2〜3文くらい
+      - name: quote
+        label: ひとこと（あれば）
+        widget: string
+        required: false
+        hint: キャラの吹き出しに出る短い言葉
+      - name: likes
+        label: 得意なこと（あれば）
+        widget: string
+        required: false
+        hint: 例）イラストとデザイン
+      - name: image
+        label: キャラクターの絵
+        widget: image
+        accept: image/png,image/webp
+        hint: 背景が透明な PNG か WebP。正方形に近い形、2MB まで
+      - name: youtube
+        label: YouTube チャンネルの URL
+        widget: string
+        hint: 例）`https://youtube.com/@panssu`
+        pattern:
+          ['^https://(www\.)?youtube\.com/\S+$', "https://youtube.com/@… の形で入れてください"]
+      # ここから下は、ふつうは変えないもの
       - name: color
-        label: メンバーカラー
+        label: メンバーの色（ふつうは変えません）
         widget: select
         options:
           - { label: しょうき（赤）, value: shoki }
           - { label: 強めのおじさん（黄）, value: tsuyooji }
           - { label: パンっす（青紫）, value: panssu }
-      - { name: image, label: キャラクター画像, widget: image }
-      - { name: profile, label: プロフィール, widget: text }
-      - { name: likes, label: 得意なこと, widget: string, required: false }
-      - { name: quote, label: ひとこと, widget: string, required: false }
-      - name: youtube
-        label: YouTubeチャンネルのURL
+      - name: kana
+        label: 名前の英字（ふつうは変えません）
         widget: string
-        pattern:
-          ['^https://(www\.)?youtube\.com/\S+$', "https://youtube.com/@… の形で入れてください"]
+        hint: 名前の下に小さく出ます。例）PANSSU
+      - name: order
+        label: 並び順（ふつうは変えません）
+        widget: number
+        value_type: int
+        min: 1
+        hint: 小さい数字ほど先に並びます（長男から 1・2・3）
       - name: youtubeChannelId
-        label: YouTubeチャンネルID（UC から始まる）
+        label: YouTube チャンネル ID（ふつうは変えません）
         widget: string
         required: false
+        hint: 新着動画と配信予定を自動で集めるのに使います。チャンネルの「概要」→「チャンネルを共有」→「チャンネル ID をコピー」で取れる、UC から始まる24文字
         pattern: ['^UC[\w-]{22}$', "UC から始まる24文字の ID を入れてください"]
 
-  - name: streams
-    label: 配信予定
-    label_singular: 配信予定
-    description: YouTube で配信枠を作る前に告知したいときだけ使います。枠を作ったあとは自動で表示されます。
-    folder: src/content/streams
-    create: true
-    extension: yaml
-    format: yaml
-    slug:
-      template: "{{year}}-{{month}}-{{day}}-{{slug}}"
-      # 作るときだけ URL 名を変えられる（あとから変えるとリンクや関連づけが切れるため）
-      editable: [create]
-      hint: ページの URL になる名前。英小文字・数字・ハイフンで（例 2026-12-05-build-contest）
-      pattern: ["^[a-z0-9]+(-[a-z0-9]+)*$", "英小文字・数字・ハイフンだけで入れてください"]
-    identifier_field: title
-    fields:
-      - name: member
-        label: メンバー
-        widget: relation
-        collection: members
-        value_field: "{{slug}}"
-        search_fields: [name]
-        display_fields: [name]
-      - { name: title, label: 配信タイトル, widget: string }
-      - name: startAt
-        label: 開始日時（日本時間）
-        widget: datetime
-        input_timezone: Asia/Tokyo
-      - name: url
-        label: 配信ページのURL（任意。空ならメンバーのチャンネル）
-        widget: string
-        required: false
-        pattern: ['^https://\S+$', "https:// から始まる URL を入れてください"]
-
+# ---------- サイト設定（1ファイルだけなので、一覧を通さずにすぐ開く） ----------
+singletons:
   - name: settings
     label: サイト設定
-    files:
-      - name: site
-        label: サイト設定
-        file: src/content/settings.yaml
-        format: yaml
+    icon: settings
+    file: src/content/settings.yaml
+    format: yaml
+    editor: { preview: false }
+    fields:
+      - name: discordInvite
+        label: Discord の招待リンク
+        widget: string
+        required: false
+        hint: Discord で「無期限」に設定した招待リンクを貼ります。例）`https://discord.gg/abcd1234`　空欄のあいだ、サイトのボタンは「Discord（準備中）」になります
+        pattern:
+          [
+            '^https://(discord\.gg|discord\.com/invite)/\S+$',
+            "https://discord.gg/… の形で入れてください",
+          ]
+      - name: discordInfoChannel
+        label: サーバーのアドレスを書いている Discord のチャンネル名
+        widget: string
+        default: "#サーバー情報"
+        hint: 参加方法のページで「ここを見てね」と案内するチャンネル。例）#サーバー情報
+      - name: rules
+        label: サーバーのルール
+        widget: markdown
+        required: false
+        hint: 参加方法のページに出ます。1行に1つずつ、箇条書きで
+      - name: faq
+        label: よくある質問
+        widget: list
+        required: false
+        summary: "{{fields.q}}"
         fields:
-          - name: discordInvite
-            label: Discord招待リンク
-            widget: string
-            required: false
-            hint: 「無期限」の招待リンクを貼る。空欄の間はボタンが「Discord（準備中）」になります
-            pattern:
-              [
-                '^https://(discord\.gg|discord\.com/invite)/\S+$',
-                "https://discord.gg/… の形で入れてください",
-              ]
-          - {
-              name: discordInfoChannel,
-              label: サーバーアドレスを載せているチャンネル名,
-              widget: string,
-              default: "#サーバー情報",
-            }
-          - name: youtubeChannelId
-            label: おじパンミュージックのYouTubeチャンネルID
-            widget: string
-            required: false
-            pattern: ['^UC[\w-]{22}$', "UC から始まる24文字の ID を入れてください"]
-          - name: xUrl
-            label: XのURL（任意）
-            widget: string
-            required: false
-            pattern: ['^https://(x|twitter)\.com/\S+$', "https://x.com/… の形で入れてください"]
-          - { name: rules, label: サーバールール, widget: markdown, required: false }
-          - name: faq
-            label: よくある質問
-            widget: list
-            required: false
-            fields:
-              - { name: q, label: 質問, widget: string }
-              - { name: a, label: 答え, widget: text }
+          - { name: q, label: 質問, widget: string }
+          - { name: a, label: 答え, widget: text }
+      - name: xUrl
+        label: X（旧 Twitter）の URL（あれば）
+        widget: string
+        required: false
+        hint: 例）`https://x.com/…`
+        pattern: ['^https://(x|twitter)\.com/\S+$', "https://x.com/… の形で入れてください"]
+      - name: youtubeChannelId
+        label: おじパンミュージックの YouTube チャンネル ID（ふつうは変えません）
+        widget: string
+        required: false
+        hint: UC から始まる24文字。新着動画を自動で集めるのに使います
+        pattern: ['^UC[\w-]{22}$', "UC から始まる24文字の ID を入れてください"]

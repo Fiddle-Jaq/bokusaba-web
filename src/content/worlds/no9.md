@@ -6,7 +6,7 @@ catch: 自分のステータスを好きに強化できます。ステータス�
 startDate: 2026-02-07T20:00:00+09:00
 endDate: 2026-04-30T23:59:00+09:00
 edition: both
-logo: ../../assets/logos/server-logo-no9.webp
+logo: ../../assets/worlds/server-logo-no9.webp
 accent: '#E6DBFF'
 label: No.9
 version: '1.21'
