@@ -37,7 +37,12 @@ collections:
     create: true
     extension: md
     format: frontmatter
-    slug: "{{year}}-{{month}}-{{fields._slug}}"
+    slug:
+      template: "{{year}}-{{month}}-{{slug}}"
+      # 作るときだけ URL 名を変えられる（あとから変えるとリンクや関連づけが切れるため）
+      editable: [create]
+      hint: ページの URL になる名前。英小文字・数字・ハイフンで（例 2026-12-sky-island）
+      pattern: ["^[a-z0-9]+(-[a-z0-9]+)*$", "英小文字・数字・ハイフンだけで入れてください"]
     media_folder: ../../assets/worlds
     public_folder: ../../assets/worlds
     fields:
@@ -106,7 +111,12 @@ collections:
     create: true
     extension: md
     format: frontmatter
-    slug: "{{year}}-{{month}}-{{day}}-{{fields._slug}}"
+    slug:
+      template: "{{year}}-{{month}}-{{day}}-{{slug}}"
+      # 作るときだけ URL 名を変えられる（あとから変えるとリンクや関連づけが切れるため）
+      editable: [create]
+      hint: ページの URL になる名前。英小文字・数字・ハイフンで（例 2026-12-05-build-contest）
+      pattern: ["^[a-z0-9]+(-[a-z0-9]+)*$", "英小文字・数字・ハイフンだけで入れてください"]
     media_folder: ../../assets/events
     public_folder: ../../assets/events
     fields:
@@ -139,7 +149,12 @@ collections:
     create: true
     extension: md
     format: frontmatter
-    slug: "{{year}}-{{month}}-{{day}}-{{fields._slug}}"
+    slug:
+      template: "{{year}}-{{month}}-{{day}}-{{slug}}"
+      # 作るときだけ URL 名を変えられる（あとから変えるとリンクや関連づけが切れるため）
+      editable: [create]
+      hint: ページの URL になる名前。英小文字・数字・ハイフンで（例 2026-12-05-build-contest）
+      pattern: ["^[a-z0-9]+(-[a-z0-9]+)*$", "英小文字・数字・ハイフンだけで入れてください"]
     media_folder: ../../assets/news
     public_folder: ../../assets/news
     fields:
@@ -203,7 +218,12 @@ collections:
     create: true
     extension: yaml
     format: yaml
-    slug: "{{year}}-{{month}}-{{day}}-{{fields._slug}}"
+    slug:
+      template: "{{year}}-{{month}}-{{day}}-{{slug}}"
+      # 作るときだけ URL 名を変えられる（あとから変えるとリンクや関連づけが切れるため）
+      editable: [create]
+      hint: ページの URL になる名前。英小文字・数字・ハイフンで（例 2026-12-05-build-contest）
+      pattern: ["^[a-z0-9]+(-[a-z0-9]+)*$", "英小文字・数字・ハイフンだけで入れてください"]
     identifier_field: title
     fields:
       - name: member
