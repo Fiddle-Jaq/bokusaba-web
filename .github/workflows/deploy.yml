@@ -31,6 +31,14 @@ jobs:
 
       - run: npm ci
 
+      # Google Fonts から取ったフォントのファイル（約500個）と画像の変換結果を次回へ持ち越す。
+      # 毎回すべてを取り直すと、1つでも通信に失敗したときにビルドが止まるため（npm ci のあとに戻す）
+      - uses: actions/cache@v4
+        with:
+          path: node_modules/.astro
+          key: astro-cache-${{ hashFiles('astro.config.mjs', 'package-lock.json') }}
+          restore-keys: astro-cache-
+
       - name: リント
         run: npm run lint
 
