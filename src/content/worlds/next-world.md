@@ -6,7 +6,7 @@ startDate: 2026-11-30T22:00:00+09:00
 catch: お金を稼ぐことができる世界でサバイバル生活！
 logo: ../../assets/worlds/2026No.12.png
 accent: '#8ff0a4'
-label: NEXT
+label: No.12
 edition: both
 version: '26.3'
 ---
