@@ -211,6 +211,7 @@ const liveUrl = import.meta.env.PUBLIC_LIVE_URL ?? "";
         {
           members.map((m, i) => (
             <MemberSticker
+              member={m.data.color}
               name={m.data.name}
               kana={m.data.kana}
               role={m.data.role}
