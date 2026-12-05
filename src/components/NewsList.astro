@@ -1,7 +1,9 @@
 ---
 /**
- * お知らせの一覧。1行が1件で、日付・カテゴリ・タイトルを並べる。スマホではタイトルが日付の下に回る。
- * トップに出すのは最新3件まで。
+ * お知らせの一覧。1行が1件で、日付・カテゴリ・ピン・タイトル・矢印を並べる。
+ * 一覧全体を1つのグリッドにして各行を subgrid にするので、どの行でも列の位置がそろう。
+ * 一覧の幅（コンテナクエリ）が 560px 未満なら2行（日付・タグ・ピン / タイトル）、それ以上なら1行。
+ * トップに出すのは最新3件まで（`clamp` を付けるとタイトルを2行で省略する）。
  */
 import { type DateLike, fmtDate, toDate } from "../lib/status";
 import Badge from "./Badge.astro";
@@ -16,29 +18,42 @@ export interface NewsItem {
 
 interface Props {
   items: NewsItem[];
+  /** タイトルを2行までにして、はみ出したら … で省略する（トップの NEWS 用） */
+  clamp?: boolean;
   class?: string;
 }
 
-const { items, class: klass } = Astro.props;
+const { items, clamp = false, class: klass } = Astro.props;
 ---
 
-<ul class:list={["bs-news", klass]}>
+<ul class:list={["bs-news", clamp && "bs-news--clamp", klass]}>
   {
     items.map((n) => (
-      <li class="bs-news__item" data-category={n.category}>
+      <li class:list={["bs-news__item", n.pinned && "bs-news__item--pinned"]} data-category={n.category}>
         <a class="bs-news__link" href={n.href ?? "#"}>
           <time class="bs-news__date" datetime={toDate(n.date).toISOString()}>
             {fmtDate(n.date).slice(0, 10)}
           </time>
-          <span>
+          <span class="bs-news__tag">
             <Badge tone="category" size="sm">
               {n.category}
             </Badge>
           </span>
-          <span class="bs-news__title">
-            {n.pinned && <span class="bs-news__pin">ピン留め</span>}
-            {n.title}
+          <span class="bs-news__pin">
+            {n.pinned && (
+              <>
+                <svg viewBox="0 0 16 18" width="16" height="18" aria-hidden="true" focusable="false">
+                  <path class="bs-news__pin-needle" d="M8 11.5V16.5" />
+                  <path
+                    class="bs-news__pin-head"
+                    d="M4.5 1.75h7l-1.25 3.5 2.5 3v2.5h-9.5v-2.5l2.5-3z"
+                  />
+                </svg>
+                <span class="bs-vh">ピン留め</span>
+              </>
+            )}
           </span>
+          <span class="bs-news__title">{n.title}</span>
           <span class="bs-news__arrow" aria-hidden="true">
             →
           </span>
@@ -50,7 +65,12 @@ const { items, class: klass } = Astro.props;
 
 <style is:global>
   @layer components {
+    /* 列: 日付 / タグ / ピン / タイトル / 矢印。各行は subgrid なので、列幅は一覧全体で1つに決まる */
     .bs-news {
+      container: bs-news / inline-size;
+      display: grid;
+      grid-template-columns: auto auto 16px minmax(0, 1fr) auto;
+      column-gap: var(--space-3);
       list-style: none;
       margin: 0;
       padding: 0;
@@ -61,60 +81,125 @@ const { items, class: klass } = Astro.props;
       box-shadow: var(--shadow-sticker);
       overflow: hidden;
     }
+    .bs-news__item {
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-column: 1 / -1;
+    }
     .bs-news__item + .bs-news__item {
       border-top: var(--stroke-hair) dashed var(--line-soft);
     }
     .bs-news__item[hidden] {
       display: none;
     }
+    .bs-news__item--pinned {
+      background: color-mix(in srgb, var(--brand-gold) 18%, var(--card));
+    }
     .bs-news__link {
       display: grid;
-      grid-template-columns: auto 1fr;
-      gap: var(--space-1) var(--space-4);
+      grid-template-columns: subgrid;
+      grid-column: 1 / -1;
+      row-gap: var(--space-1);
       align-items: center;
-      min-height: 44px;
-      padding: var(--space-4) var(--space-6);
+      min-height: 48px;
+      padding: var(--space-3) var(--space-4);
       text-decoration: none;
       color: var(--ink);
-    }
-    .bs-news__link:hover {
-      background: var(--paper);
     }
     .bs-news__link:focus-visible {
       outline: 3px solid var(--focus-ring);
       outline-offset: -6px;
+      border-radius: calc(var(--radius-lg) - 6px);
     }
+    @media (hover: hover) {
+      .bs-news__link:hover {
+        background: var(--paper);
+      }
+      .bs-news__item--pinned .bs-news__link:hover {
+        background: color-mix(in srgb, var(--brand-gold) 32%, var(--card));
+      }
+      .bs-news__link:hover .bs-news__title {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 4px;
+      }
+    }
+
+    /* 2行（狭いとき）: 1行目に日付・タグ・ピン、2行目にタイトル。矢印は右端で上下中央 */
     .bs-news__date {
+      grid-column: 1;
+      grid-row: 1;
       font-size: 14px;
-      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
       color: var(--ink-muted);
     }
+    .bs-news__tag {
+      grid-column: 2;
+      grid-row: 1;
+      display: grid;
+    }
+    .bs-news__tag .bs-badge {
+      /* 一番長い「メンテナンス」（6文字）に合わせた最小幅。em なので文字が大きくなっても収まる */
+      min-width: calc(6 * 1.08em + 23px);
+      justify-content: center;
+    }
+    .bs-news__pin {
+      grid-column: 3;
+      grid-row: 1;
+      display: grid;
+      place-items: center;
+    }
+    .bs-news__pin svg {
+      display: block;
+    }
+    .bs-news__pin-head {
+      fill: var(--brand-red);
+      stroke: var(--ink);
+      stroke-width: 1.5;
+      stroke-linejoin: round;
+    }
+    .bs-news__pin-needle {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
     .bs-news__title {
-      grid-column: 1 / -1;
+      grid-column: 1 / 5;
+      grid-row: 2;
+      min-width: 0;
       font-weight: 700;
       line-height: 1.6;
       word-break: auto-phrase;
+      overflow-wrap: anywhere;
       text-wrap: pretty;
     }
+    .bs-news--clamp .bs-news__title {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow: hidden;
+    }
     .bs-news__arrow {
-      display: none;
+      grid-column: 5;
+      grid-row: 1 / 3;
+      align-self: center;
       font-family: var(--font-display);
     }
-    .bs-news__pin {
-      font-family: var(--font-pixel);
-      font-size: 12px;
-      color: var(--brand-red);
-      margin-right: var(--space-2);
-    }
-    @media (min-width: 640px) {
+
+    /* 1行（広いとき） */
+    @container bs-news (min-width: 560px) {
       .bs-news__link {
-        grid-template-columns: 7.5em auto 1fr auto;
+        padding: var(--space-4) var(--space-6);
       }
       .bs-news__title {
-        grid-column: auto;
+        grid-column: 4;
+        grid-row: 1;
       }
       .bs-news__arrow {
-        display: block;
+        grid-row: 1;
       }
     }
   }

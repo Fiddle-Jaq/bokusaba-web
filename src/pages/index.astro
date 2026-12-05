@@ -104,6 +104,7 @@ const liveUrl = import.meta.env.PUBLIC_LIVE_URL ?? "";
     <div class="bs-container">
       <SectionHeading en="NEWS" ja="お知らせ" />
       <NewsList
+        clamp
         items={news.map((n) => ({
           date: n.data.date,
           category: n.data.category,
