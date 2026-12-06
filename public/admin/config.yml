@@ -383,6 +383,33 @@ collections:
         hint: 例）`https://youtube.com/@panssu`
         pattern:
           ['^https://(www\.)?youtube\.com/\S+$', "https://youtube.com/@… の形で入れてください"]
+      - name: links
+        label: ほかのリンク（あれば）
+        label_singular: リンク
+        widget: list
+        required: false
+        hint: メンバーのページで、YouTube の横にボタンで並びます。上から順に出ます
+        summary: "{{service}}　{{url}}"
+        fields:
+          - name: service
+            label: サービス
+            widget: select
+            default: x
+            options:
+              - { label: X, value: x }
+              - { label: Instagram, value: instagram }
+              - { label: TikTok, value: tiktok }
+              - { label: その他, value: other }
+          - name: url
+            label: URL
+            widget: string
+            hint: https:// から始まるページの URL
+            pattern: ['^https://\S+$', "https:// から始まる URL を入れてください"]
+          - name: label
+            label: ボタンの名前（「その他」のときだけ）
+            widget: string
+            required: false
+            hint: 例）ブログ。空なら「リンク」と出ます
       # ここから下は、ふつうは変えないもの
       - name: color
         label: メンバーの色（ふつうは変えません）

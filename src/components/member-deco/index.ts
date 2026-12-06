@@ -3,6 +3,9 @@
  * 形は1人2種類で、このフォルダの SVG（viewBox 0 0 24 24、塗りは currentColor）を差し替えれば変わる。
  * くり抜きに見せる部分は class="deco-cut"（塗り）か class="deco-cut-line"（線）を付けると paper の色になる。
  */
+import cardPanssu from "./card-panssu.svg?raw";
+import cardShoki from "./card-shoki.svg?raw";
+import cardTsuyooji from "./card-tsuyooji.svg?raw";
 import panssuDrop from "./panssu-drop.svg?raw";
 import panssuPalette from "./panssu-palette.svg?raw";
 import shokiNote from "./shoki-note.svg?raw";
@@ -17,6 +20,16 @@ export const DECO_SHAPES: Record<MemberKey, [string, string]> = {
   shoki: [shokiNote, shokiNotes],
   tsuyooji: [tsuyoojiDumbbell, tsuyoojiStopwatch],
   panssu: [panssuPalette, panssuDrop],
+};
+
+/**
+ * メンバーページの紹介カードの帯に、名前の右へうすく置くイラスト。
+ * class="deco-cut" の部分は帯の色でくり抜いたように見せる。
+ */
+export const CARD_DECO: Record<MemberKey, string> = {
+  shoki: cardShoki,
+  tsuyooji: cardTsuyooji,
+  panssu: cardPanssu,
 };
 
 /** 台（正方形の舞台）に対するイラストの幅の割合。MemberSticker の CSS と合わせる */

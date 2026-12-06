@@ -29,6 +29,8 @@ interface Props {
   bubble?: "sky" | "gold";
   size?: "md" | "lg";
   headingLevel?: "h2" | "h3";
+  /** キャラ（タイル・散らす形つき）だけを出す。名前などは置き場所の側で出す（メンバーのページ） */
+  artOnly?: boolean;
 }
 
 const {
@@ -46,7 +48,9 @@ const {
   bubble,
   size = "md",
   headingLevel: Name = "h3",
+  artOnly = false,
 } = Astro.props;
+const Root = artOnly ? "div" : "article";
 const alt = `${name}のキャラクター`;
 const outlineId = `bs-member-outline-${member}`;
 const shapes = DECO_SHAPES[member];
@@ -57,7 +61,7 @@ const decoSets = [
 ];
 ---
 
-<article
+<Root
   class:list={["bs-member", `bs-member--${member}`, size === "lg" && "bs-member--lg"]}
   style={`--member: ${color}; --member-ink: ${colorInk}; --bs-tilt: ${tilt}`}
 >
@@ -106,27 +110,29 @@ const decoSets = [
     </div>
   </div>
   {
-    quote && (
-      <SpeechBubble tail="top" tone={bubble}>
-        {quote}
-      </SpeechBubble>
+    !artOnly && (
+      <>
+        {quote && (
+          <SpeechBubble tail="top" tone={bubble}>
+            {quote}
+          </SpeechBubble>
+        )}
+        <Name class="bs-member__name">
+          {name}
+          {kana && <span class="bs-member__kana">{kana}</span>}
+        </Name>
+        <span class="bs-member__role">{role}</span>
+        {text && <p class="bs-member__text">{text}</p>}
+        <slot />
+        {youtube && (
+          <Button variant="secondary" href={youtube} external>
+            YouTubeチャンネル
+          </Button>
+        )}
+      </>
     )
   }
-  <Name class="bs-member__name">
-    {name}
-    {kana && <span class="bs-member__kana">{kana}</span>}
-  </Name>
-  <span class="bs-member__role">{role}</span>
-  {text && <p class="bs-member__text">{text}</p>}
-  <slot />
-  {
-    youtube && (
-      <Button variant="secondary" href={youtube} external>
-        YouTubeチャンネル
-      </Button>
-    )
-  }
-</article>
+</Root>
 
 <script>
   /* タップ（ホバーのない端末）でもキャラを跳ねさせる。動きを減らす設定のときは何もしない */

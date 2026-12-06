@@ -86,6 +86,16 @@ const members = defineCollection({
       quote: z.string().optional(),
       youtube: z.url(),
       youtubeChannelId: z.string().optional(),
+      /** YouTube のほかのリンク（メンバーのページにボタンで並ぶ）。other は label を出す */
+      links: z
+        .array(
+          z.object({
+            service: z.enum(["x", "instagram", "tiktok", "other"]),
+            url: z.url(),
+            label: z.string().optional(),
+          }),
+        )
+        .default([]),
     }),
 });
 
