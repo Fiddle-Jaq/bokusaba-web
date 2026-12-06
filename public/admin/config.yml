@@ -366,12 +366,14 @@ collections:
         label: ひとこと（あれば）
         widget: string
         required: false
-        hint: キャラの吹き出しに出る短い言葉
+        hint: メンバーのページで、キャラの吹き出しに出る短い言葉。空なら吹き出しは出ません
       - name: likes
-        label: 得意なこと（あれば）
-        widget: string
+        label: 得意・好き（あれば）
+        label_singular: 得意・好き
+        widget: list
         required: false
-        hint: 例）イラストとデザイン
+        hint: 1つずつ短い言葉で。メンバーのページでチップになって並びます。例）イラスト、デザイン
+        field: { name: item, label: 言葉, widget: string }
       - name: image
         label: キャラクターの絵
         widget: image

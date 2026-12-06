@@ -81,8 +81,9 @@ const members = defineCollection({
       color: z.enum(["shoki", "tsuyooji", "panssu"]),
       image: image(),
       profile: z.string(),
-      likes: z.string().optional(),
-      /** ひとこと */
+      /** 得意・好き（短い言葉のリスト。チップで並ぶ） */
+      likes: z.array(z.string()).default([]),
+      /** ひとこと（イラストの吹き出しに出る。空なら出さない） */
       quote: z.string().optional(),
       youtube: z.url(),
       youtubeChannelId: z.string().optional(),

@@ -4,12 +4,14 @@
  * 並びは長男から（しょうき → 強めのおじさん → パンっす）。紹介文とひとことは本人の言葉を使う。
  */
 import Divider from "../components/Divider.astro";
+import { BLOCKS_EDGE, BLOCKS_FILL_ABOVE } from "../components/divider-shapes";
 import JoinSteps from "../components/JoinSteps.astro";
 import MemberLinks from "../components/MemberLinks.astro";
 import MemberSticker from "../components/MemberSticker.astro";
 import { CARD_DECO } from "../components/member-deco";
 import PageHeader from "../components/PageHeader.astro";
 import SectionHeading from "../components/SectionHeading.astro";
+import SpeechBubble from "../components/SpeechBubble.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { getMembersSorted, MEMBER_COLORS } from "../lib/content";
 
@@ -41,17 +43,24 @@ const tilts = ["-2deg", "1.5deg", "-1deg"];
                 style={`--member: ${c.color}; --member-ink: ${c.ink}`}
               >
                 <div class="row__sticker">
-                  <MemberSticker
-                    artOnly
-                    member={m.data.color}
-                    name={m.data.name}
-                    role={m.data.role}
-                    image={m.data.image}
-                    color={c.color}
-                    colorInk={c.ink}
-                    tilt={tilts[i % 3]}
-                    size="lg"
-                  />
+                  <div class="row__art">
+                    <MemberSticker
+                      artOnly
+                      member={m.data.color}
+                      name={m.data.name}
+                      role={m.data.role}
+                      image={m.data.image}
+                      color={c.color}
+                      colorInk={c.ink}
+                      tilt={tilts[i % 3]}
+                      size="lg"
+                    />
+                    {m.data.quote && (
+                      <div class="row__bubble">
+                        <SpeechBubble tone={i % 2 === 0 ? "sky" : "gold"}>{m.data.quote}</SpeechBubble>
+                      </div>
+                    )}
+                  </div>
                 </div>
                 <article
                   class="row__card"
@@ -63,26 +72,38 @@ const tilts = ["-2deg", "1.5deg", "-1deg"];
                     <div class="row__heading">
                       <span class="row__no">No.{m.data.order}</span>
                       <h2 class="row__name" id={`member-${m.id}`}>
-                        {m.data.name}
+                        <span class="row__name-text">{m.data.name}</span>
                         <span class="row__kana">{m.data.kana}</span>
                       </h2>
                       <span class="row__role">{m.data.role}</span>
                     </div>
                   </header>
+                  <svg
+                    class="row__edge"
+                    viewBox="0 0 120 24"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path class="row__edge-fill" d={BLOCKS_FILL_ABOVE} />
+                    <path class="row__edge-line" d={BLOCKS_EDGE} />
+                  </svg>
                   <div class="row__body">
                     <p class="row__profile">{m.data.profile}</p>
-                    <dl class="facts">
-                      {m.data.likes && (
+                    {m.data.likes.length > 0 && (
+                      <dl class="facts">
                         <div>
-                          <dt>得意</dt>
-                          <dd>{m.data.likes}</dd>
+                          <dt>得意・好き</dt>
+                          <dd>
+                            <ul class="chips">
+                              {m.data.likes.map((l) => (
+                                <li>{l}</li>
+                              ))}
+                            </ul>
+                          </dd>
                         </div>
-                      )}
-                      <div>
-                        <dt>ひとこと</dt>
-                        <dd>{m.data.quote ?? "（仮）本人のひとことが届いたら載せます。"}</dd>
-                      </div>
-                    </dl>
+                      </dl>
+                    )}
                     <MemberLinks
                       links={[{ service: "youtube", url: m.data.youtube }, ...m.data.links]}
                     />
@@ -125,6 +146,29 @@ const tilts = ["-2deg", "1.5deg", "-1deg"];
     justify-content: center;
     width: 100%;
   }
+  .row__art {
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+  }
+  /* ひとことは、イラストの上の角（カードに近い側）に吹き出しで出す */
+  .row__bubble {
+    position: absolute;
+    z-index: 2;
+    top: -20px;
+    right: -4px;
+    max-width: 62%;
+    transform: rotate(2deg);
+  }
+  .row:nth-child(even) .row__bubble {
+    right: auto;
+    left: -4px;
+    transform: rotate(-2deg);
+  }
+  .row:nth-child(even) .row__bubble :global(.bs-bubble)::after {
+    left: auto;
+    right: 28px;
+  }
   .row__card {
     position: relative;
     width: 100%;
@@ -142,10 +186,9 @@ const tilts = ["-2deg", "1.5deg", "-1deg"];
   .row__band {
     position: relative;
     overflow: hidden;
-    padding: var(--space-6) var(--space-4);
+    padding: var(--space-6) var(--space-4) var(--space-4);
     background: var(--member);
     color: var(--member-ink);
-    border-bottom: var(--stroke) solid var(--ink);
     --card-deco: color-mix(in srgb, var(--member) 78%, white);
   }
   .row[data-member="tsuyooji"] .row__band {
@@ -213,12 +256,45 @@ const tilts = ["-2deg", "1.5deg", "-1deg"];
     font-size: clamp(26px, 4vw, 32px);
     line-height: 1.25;
   }
-  .row__kana {
+  /* 名前は 3px ずらしたベタの影（黄色の帯だけ白い影） */
+  .row__name-text {
     display: block;
-    margin-top: 4px;
+    text-shadow: 3px 3px 0 var(--ink);
+  }
+  .row[data-member="tsuyooji"] .row__name-text {
+    text-shadow: 3px 3px 0 var(--on-dark);
+  }
+  /* 読みはインク色の地にドット文字の札 */
+  .row__kana {
+    display: inline-block;
+    margin-top: var(--space-2);
+    padding: 4px 8px 3px;
     font-family: var(--font-pixel);
     font-size: 12px;
+    line-height: 1.2;
     letter-spacing: 0.08em;
+    color: var(--paper);
+    background: var(--ink);
+    border-radius: 4px;
+    transform: rotate(-2deg);
+  }
+  /* 帯の下のふち。区切り線（Divider）と同じ段々の形 */
+  .row__edge {
+    display: block;
+    width: 100%;
+    height: 22px;
+    margin-top: -1px;
+    overflow: visible;
+  }
+  .row__edge-fill {
+    fill: var(--member);
+  }
+  .row__edge-line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3px;
+    stroke-linejoin: miter;
+    vector-effect: non-scaling-stroke;
   }
   .row__role {
     display: inline-block;
@@ -232,9 +308,11 @@ const tilts = ["-2deg", "1.5deg", "-1deg"];
     border-radius: var(--radius-pill);
   }
   .row__body {
-    padding: var(--space-6);
+    padding: var(--space-4) var(--space-6) var(--space-6);
   }
   .row__profile {
+    /* 1行 30〜35 文字 */
+    max-width: 35em;
     margin: 0 0 var(--space-6);
     font-size: 16px;
     line-height: 1.9;
@@ -246,7 +324,8 @@ const tilts = ["-2deg", "1.5deg", "-1deg"];
   }
   .facts div {
     display: grid;
-    grid-template-columns: 5em 1fr;
+    grid-template-columns: 6.5em 1fr;
+    align-items: center;
     gap: var(--space-3);
     padding: var(--space-3) 0;
     border-bottom: var(--stroke-hair) dashed var(--line-soft);
@@ -259,12 +338,29 @@ const tilts = ["-2deg", "1.5deg", "-1deg"];
   }
   .facts dd {
     margin: 0;
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 1.7;
-    word-break: auto-phrase;
   }
-  @media (min-width: 768px) {
+  .chips {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .chips li {
+    padding: 3px 12px 2px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.6;
+    background: color-mix(in srgb, var(--member) 22%, var(--paper));
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-pill);
+  }
+  .row[data-member="tsuyooji"] .chips li {
+    background: color-mix(in srgb, var(--member) 42%, var(--paper));
+  }
+  /* 760px 以上は、イラストとカードを横に並べて左右を交互にする */
+  @media (min-width: 760px) {
     .row {
       grid-template-columns: minmax(260px, 2fr) 3fr;
       gap: var(--space-12);
@@ -276,8 +372,10 @@ const tilts = ["-2deg", "1.5deg", "-1deg"];
       order: 2;
     }
     .row__card {
-      justify-self: stretch;
-      max-width: none;
+      justify-self: start;
+    }
+    .row:nth-child(even) .row__card {
+      justify-self: end;
     }
   }
 </style>
